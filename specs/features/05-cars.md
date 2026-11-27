@@ -1,6 +1,6 @@
 # 05 — Samochody (galeria)
 
-**Status:** Draft · **Obszar:** `CAR`
+**Status:** Done (MUST + SHOULD; wymagania COULD w backlogu M7) · **Obszar:** `CAR`
 
 ## User stories
 - Jako admin chcę dodać samochody biorące udział w zlocie — z nazwą i zdjęciami — żeby uczestnicy mogli na nie głosować.

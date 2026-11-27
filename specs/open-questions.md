@@ -23,3 +23,22 @@
 | Q10 | Czy auta zgłaszają uczestnicy? | Tylko admin w MVP; zgłoszenia z moderacją jako COULD. | 05 |
 | Q11 | Ile domków i czy plan ośrodka istnieje jako obraz? | ~10–100 domków, plan jako zdjęcie/skan/rysunek. | 03 |
 | Q14 | Czy wysyłamy jakiekolwiek e-maile (potwierdzenia rezerwacji)? | **Opcjonalne** — działają tylko gdy skonfigurowano SMTP; lokalnie podgląd w Mailpit. | 07 |
+
+## Decyzje domyślne przyjęte w implementacji (2026-11-27)
+
+Zgodnie z zasadą „nie rozstrzygaj po cichu” — poniższe zostały zaimplementowane według wartości domyślnych
+z tabeli „Otwarte” albo jako drobne doprecyzowania. Do potwierdzenia przez właściciela produktu.
+
+| # | Temat | Przyjęto | Gdzie |
+|---|---|---|---|
+| Q4 | Wygasanie nieopłaconych rezerwacji | **Nie wygasają**; admin anuluje ręcznie | `domain/reservations.ts` |
+| Q9b | Samodzielny reset hasła | **Brak** (reset przez admina) | `/admin/uzytkownicy` |
+| Q10 | Zgłaszanie aut | **Tylko admin** | `/admin/e/[id]/auta` |
+| Q14 | E-maile | **Opcjonalne** — tylko gdy `SMTP_HOST` ustawiony; lokalnie Mailpit | `server/mailer.ts` |
+| D1 | Brak `reservationOpensAt` | Zapisy **zamknięte** („termin zostanie ogłoszony”) | `domain/events.ts` |
+| D2 | Brak `cancellationDeadline` | Anulowanie możliwe **do końca okna zapisów** | `domain/events.ts` |
+| D3 | Usunięcie konta | Konto **anonimizowane** (nie kasowane fizycznie), rezerwacje w minionych wydarzeniach zostają w historii; ostatni admin nie może usunąć konta | `domain/account.ts` |
+| D4 | Ręczna rezerwacja admina | Dozwolona także w domku **nieaktywnym** (np. dla organizatorów), z kontrolą liczby slotów | `domain/reservations.ts` |
+| D5 | Głos na auto ukryte | Odrzucany (jak auto spoza wydarzenia) | `domain/voting.ts` |
+| D6 | Usunięcie domku | Usuwa też jego **anulowane** (historyczne) rezerwacje; aktywne blokują usunięcie | `domain/map.ts` |
+| D7 | Eksport CSV | Separator `;` (polski Excel), tylko aktywne rezerwacje, komórki zaczynające się od `= + - @` poprzedzone `'` (ochrona przed formułami) | `lib/csv.ts` |

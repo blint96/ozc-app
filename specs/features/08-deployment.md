@@ -1,6 +1,6 @@
 # 08 — Środowisko lokalne, wdrożenie na VPS, operacje
 
-**Status:** Draft · **Obszar:** `OPS`
+**Status:** In progress (lokalnie zrealizowane; VPS — po decyzji Q12) · **Obszar:** `OPS`
 
 > **Etap obecny: praca lokalna.** Domena i VPS odłożone (open-questions Q12). Wymagania
 > lokalne (REQ-OPS-020+) są MUST teraz; wymagania VPS realizujemy w etapie M-VPS, ale architektura

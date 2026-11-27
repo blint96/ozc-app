@@ -1,6 +1,6 @@
 # 01 — Konta, logowanie, role
 
-**Status:** Draft · **Obszar:** `AUTH`
+**Status:** Done (MUST + SHOULD; wymagania COULD w backlogu M7) · **Obszar:** `AUTH`
 
 ## Decyzja
 - Każdy użytkownik ma konto: **e-mail (login) + hasło + nick (ksywka)**.

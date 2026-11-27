@@ -10,7 +10,7 @@ export function DeleteAccountForm() {
   return (
     <ActionForm action={action} pending={pending} state={state} className="space-y-3" confirmText="Na pewno usunąć konto? Tej operacji nie można cofnąć.">
       <FormMessage state={state} />
-      <Field label="Potwierdź hasłem" name="password" error={fe(state, "password")}>
+      <Field label="Potwierdź hasłem" name="delete-password" error={fe(state, "password")}>
         <Input id="delete-password" name="password" type="password" autoComplete="current-password" required />
       </Field>
       <SubmitButton variant="destructive" pendingText="Usuwanie…">

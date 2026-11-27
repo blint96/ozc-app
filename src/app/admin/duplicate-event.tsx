@@ -31,11 +31,11 @@ export function DuplicateEventButton({ sourceId, sourceName }: { sourceId: strin
       <input type="hidden" name="sourceId" value={sourceId} />
       <p className="text-sm text-zinc-600">Kopiuje mapę, domki i kategorie (bez rezerwacji, aut i głosów).</p>
       <FormMessage state={state} />
-      <Field label="Nazwa" name="name" error={fe(state, "name")}>
-        <Input name="name" defaultValue={suggestedName} />
+      <Field label="Nazwa" name={`dup-name-${sourceId}`} error={fe(state, "name")}>
+        <Input id={`dup-name-${sourceId}`} name="name" defaultValue={suggestedName} />
       </Field>
-      <Field label="Slug" name="slug" error={fe(state, "slug")}>
-        <Input name="slug" defaultValue={slug} />
+      <Field label="Slug" name={`dup-slug-${sourceId}`} error={fe(state, "slug")}>
+        <Input id={`dup-slug-${sourceId}`} name="slug" defaultValue={slug} />
       </Field>
       <div className="flex gap-2">
         <SubmitButton size="sm" pendingText="Kopiowanie…">

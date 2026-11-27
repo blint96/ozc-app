@@ -27,7 +27,7 @@ export default async function AdminHome() {
       {events.length === 0 && <p className="text-zinc-500">Brak wydarzeń. Utwórz pierwsze.</p>}
       <div className="grid gap-3">
         {events.map((e) => (
-          <Card key={e.id} className="flex flex-wrap items-center gap-4 p-4">
+          <Card key={e.id} className="flex flex-wrap items-center gap-4 p-4" data-testid={`admin-event-${e.slug}`}>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <Link href={`/admin/e/${e.id}`} className="font-semibold hover:underline">

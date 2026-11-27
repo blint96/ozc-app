@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { shortLabel, type Pt } from "./types";
 import type { ActionResult } from "@/server/action";
 import { HousePhotos } from "./HousePhotos";
+import { parseHouseCsv, type HouseCsvRow } from "@/lib/house-csv";
 
 // ---------------- stan edytora (Zustand) ----------------
 
@@ -530,6 +531,28 @@ export function MapEditor({
         onSelect={(k) => st.select(k)}
         onChange={(k, patch) => st.update(k, patch)}
       />
+      {houses.length > 0 && (
+        <CsvImport
+          onApply={(rows) => {
+            st.snapshot();
+            const byName = new Map(houses.map((h) => [h.name.trim().toLowerCase(), h]));
+            const missing: string[] = [];
+            for (const r of rows) {
+              const h = byName.get(r.name.toLowerCase());
+              if (!h) {
+                missing.push(r.name);
+                continue;
+              }
+              st.update(h.key, {
+                ...(r.capacity !== undefined ? { capacity: r.capacity } : {}),
+                ...(r.priceZl !== undefined ? { priceZl: r.priceZl } : {}),
+                ...(r.active !== undefined ? { active: r.active } : {}),
+              });
+            }
+            return missing;
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -659,5 +682,40 @@ function HouseTable({
         </tfoot>
       </table>
     </div>
+  );
+}
+
+/** REQ-MAP-007: import CSV (aktualizacja domków po nazwie; zapis przyciskiem „Zapisz”). */
+function CsvImport({ onApply }: { onApply: (rows: HouseCsvRow[]) => string[] }) {
+  const [text, setText] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  return (
+    <details className="rounded-lg border border-zinc-200 bg-white p-4">
+      <summary className="cursor-pointer text-sm font-medium">Import CSV (masowa zmiana slotów / cen)</summary>
+      <div className="mt-3 space-y-2">
+        <p className="text-xs text-zinc-500">
+          Format: <code>nazwa;sloty;cena_zl;aktywny</code> — np. <code>Domek 7;6;300;tak</code>. Domki dopasowywane po nazwie; puste pole = bez
+          zmian. Po imporcie kliknij „Zapisz”.
+        </p>
+        <Textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={"nazwa;sloty;cena;aktywny\nDomek 1;6;300;tak"} aria-label="CSV" />
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            const { rows, errors } = parseHouseCsv(text);
+            const missing = onApply(rows);
+            const problems = [...errors, ...missing.map((m) => `Nie znaleziono domku „${m}”`)];
+            setMsg(
+              problems.length
+                ? { ok: false, text: `Zaimportowano ${rows.length - missing.length}. Problemy: ${problems.join("; ")}` }
+                : { ok: true, text: `Zaimportowano ${rows.length} wierszy — kliknij „Zapisz”.` },
+            );
+          }}
+        >
+          Zastosuj
+        </Button>
+        {msg && <Alert variant={msg.ok ? "success" : "warning"}>{msg.text}</Alert>}
+      </div>
+    </details>
   );
 }

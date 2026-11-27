@@ -1,6 +1,6 @@
 # 06 — Kategorie i głosowanie
 
-**Status:** Draft · **Obszar:** `VOTE`
+**Status:** Done (MUST + SHOULD; wymagania COULD w backlogu M7) · **Obszar:** `VOTE`
 
 ## Reguły
 - Głosować może **każdy zalogowany uczestnik** (rezerwacja nie jest wymagana).

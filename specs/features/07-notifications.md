@@ -1,6 +1,6 @@
 # 07 — Powiadomienia e-mail (opcjonalne)
 
-**Status:** Draft · **Obszar:** `ADM` (komunikacja)
+**Status:** Done (MUST + SHOULD; wymagania COULD w backlogu M7) · **Obszar:** `ADM` (komunikacja)
 
 Logowanie nie używa e-maila (patrz `01-auth.md`), więc SMTP **nie jest wymagany** do działania systemu.
 Jeśli skonfigurowano `SMTP_*`, system wysyła powiadomienia informacyjne; jeśli nie — po cichu je pomija.

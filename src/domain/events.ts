@@ -34,6 +34,7 @@ export function reservationWindowState(e: EventWindows, now: Date): ReservationW
 export function canParticipantCancel(e: EventWindows, now: Date): boolean {
   if (e.status !== "PUBLISHED") return false; // ARCHIVED = tylko do odczytu (REQ-EVT-006)
   if (e.cancellationDeadline) return now < e.cancellationDeadline;
+  if (e.reservationClosesAt) return now < e.reservationClosesAt;
   return true;
 }
 

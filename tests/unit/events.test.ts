@@ -39,6 +39,10 @@ describe("okna czasowe", () => {
   test("REQ-RES-005: anulowanie do cancellationDeadline", () => {
     expect(canParticipantCancel(base, new Date("2026-04-14T00:00:00Z"))).toBe(true);
     expect(canParticipantCancel(base, new Date("2026-04-16T00:00:00Z"))).toBe(false);
+    // brak terminu anulowania → do końca okna zapisów
+    const noDeadline = { ...base, cancellationDeadline: null };
+    expect(canParticipantCancel(noDeadline, new Date("2026-04-30T00:00:00Z"))).toBe(true);
+    expect(canParticipantCancel(noDeadline, new Date("2026-05-02T00:00:00Z"))).toBe(false);
   });
 
   test("AC-EVT-001 / REQ-EVT-003: DRAFT widoczny tylko dla admina", () => {

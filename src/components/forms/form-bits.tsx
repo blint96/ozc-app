@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, startTransition, useContext, useEffect, useRef } from "react";
+import { createContext, startTransition, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
@@ -35,6 +35,8 @@ export function ActionForm({
   return (
     <form
       ref={ref}
+      // przed hydratacją przycisk jest nieaktywny; POST (nie GET) — hasło nigdy nie trafi do URL
+      method="post"
       noValidate
       {...props}
       onSubmit={(e) => {
@@ -50,12 +52,23 @@ export function ActionForm({
   );
 }
 
+const noop = () => () => {};
+/** true dopiero po hydratacji (na serwerze i w pierwszym renderze klienta — false). */
+export function useHydrated() {
+  return useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+}
+
 export function SubmitButton({ children, pendingText, ...props }: ButtonProps & { pendingText?: string }) {
   const { pending: formPending } = useFormStatus();
   const ctxPending = useContext(PendingContext);
+  const hydrated = useHydrated();
   const pending = formPending || ctxPending;
   return (
-    <Button type="submit" disabled={pending || props.disabled} {...props}>
+    <Button type="submit" {...props} disabled={pending || !hydrated || props.disabled}>
       {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
       {pending && pendingText ? pendingText : children}
     </Button>

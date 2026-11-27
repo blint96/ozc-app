@@ -1,6 +1,6 @@
 # 03 — Mapa ośrodka i domki
 
-**Status:** Draft · **Obszar:** `MAP`
+**Status:** Done (MUST + SHOULD; wymagania COULD w backlogu M7) · **Obszar:** `MAP`
 
 ## User stories
 - Jako admin chcę wgrać plan ośrodka (zdjęcie/rzut) i zaznaczyć na nim domki, żeby uczestnicy widzieli, gdzie śpią.

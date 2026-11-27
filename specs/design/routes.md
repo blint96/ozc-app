@@ -1,6 +1,6 @@
 # Strony, akcje serwera, API
 
-**Status:** Draft
+**Status:** Done
 
 ## Strony publiczne / uczestnika
 

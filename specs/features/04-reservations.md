@@ -1,6 +1,6 @@
 # 04 — Rezerwacja miejsc (slotów)
 
-**Status:** Draft · **Obszar:** `RES`
+**Status:** Done (MUST + SHOULD; wymagania COULD w backlogu M7) · **Obszar:** `RES`
 
 ## Model
 - Domek ma **N slotów** (pojemność). Sloty są **nierozróżnialne** — nie wybiera się konkretnego łóżka.

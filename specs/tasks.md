@@ -4,6 +4,9 @@ Każde zadanie ≈ ≤ 0,5 dnia. Kolumna „REQ” = wymagania, których AC musz
 Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wdrażalne demo.
 
 > **Etap obecny: praca lokalna.** Wdrożenie na VPS przeniesione do M-VPS (domena odłożona).
+>
+> **Stan na 2026-11-27:** M0–M6 zrealizowane (`[x]`). `[~]` = zrobione lokalnie, wymaga powtórzenia na docelowym VPS.
+> M7 (COULD) — nierozpoczęte.
 
 ## M0 — Fundamenty, środowisko lokalne
 | # | Zadanie | REQ |
@@ -70,12 +73,12 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 ## M-VPS — Wdrożenie produkcyjne (gdy będzie domena i serwer)
 | # | Zadanie | REQ |
 |---|---|---|
-| [ ] TV.1 | `Dockerfile` (standalone, multi-stage), `docker-compose.yml` (app, db, caddy), `Caddyfile`, `migrate deploy` w entrypoincie | OPS-001…004, OPS-007 |
-| [ ] TV.2 | Lokalny test pełnego stosu pod `http://localhost` | OPS-025 |
-| [ ] TV.3 | Wdrożenie na VPS wg `docs/deploy.md` (HTTPS), ufw | OPS-008, AC-OPS-001, AC-OPS-003 |
-| [ ] TV.4 | Backup/restore + test odtworzenia na czystym serwerze | OPS-005, AC-OPS-002 |
-| [ ] TV.5 | Test obciążeniowy k6 (otwarcie zapisów) | AC-OPS-004 |
-| [ ] TV.6 | CI: lint, typecheck, testy, build i push obrazu | OPS-009 |
+| [x] TV.1 | `Dockerfile` (standalone, multi-stage), `docker-compose.yml` (app, db, caddy), `Caddyfile`, `migrate deploy` w entrypoincie | OPS-001…004, OPS-007 |
+| [x] TV.2 | Lokalny test pełnego stosu pod `http://localhost` | OPS-025 |
+| [ ] TV.3 | Wdrożenie na VPS wg `docs/deploy.md` (HTTPS), ufw — *czeka na domenę i serwer (Q12); instrukcja gotowa* | OPS-008, AC-OPS-001, AC-OPS-003 |
+| [~] TV.4 | Backup/restore + test odtworzenia na czystym serwerze — *skrypty gotowe, test odtworzenia na pustych wolumenach przeszedł lokalnie; powtórzyć na VPS* | OPS-005, AC-OPS-002 |
+| [~] TV.5 | Test obciążeniowy k6 (otwarcie zapisów) — *lokalnie p95 = 45 ms, 0 błędów; powtórzyć na VPS 2 vCPU* | AC-OPS-004 |
+| [x] TV.6 | CI: lint, typecheck, testy, build i push obrazu | OPS-009 |
 
 **Kolejność:** M-VPS można robić równolegle z M4–M5; musi być gotowe **przed otwarciem zapisów**.
 
@@ -85,9 +88,9 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 | [x] T6.2 | Duplikacja wydarzenia | EVT-007 |
 | [x] T6.4 | Ręczne rezerwacje admina dla osób bez konta | RES-010 |
 | [x] T6.5 | Kody QR dla aut | VOTE-009 |
-| [ ] T6.6 | Opcjonalne e-maile (SMTP + outbox): potwierdzenie/anulowanie/przeniesienie | ADM-001…004 |
-| [ ] T6.7 | Usuwanie konta + anonimizacja | AUTH-012 |
-| [ ] T6.8 | POI na mapie, tabela domków z edycją masową | MAP-007, MAP-008 |
+| [x] T6.6 | Opcjonalne e-maile (SMTP + outbox): potwierdzenie/anulowanie/przeniesienie | ADM-001…004 |
+| [x] T6.7 | Usuwanie konta + anonimizacja | AUTH-012 |
+| [x] T6.8 | POI na mapie, tabela domków z edycją masową | MAP-007, MAP-008 |
 
 ## M7 — COULD (backlog)
 Lista rezerwowa (RES-012), zgłoszenia aut przez uczestników (CAR-008), ekran ogłoszenia wyników (VOTE-010),

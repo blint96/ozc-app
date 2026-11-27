@@ -1,6 +1,6 @@
 # Architektura
 
-**Status:** Draft
+**Status:** Done
 
 ## Widok wdrożeniowy
 

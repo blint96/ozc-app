@@ -37,14 +37,14 @@ kod + testy          ← implementacja, testy nazwane ID wymagań
 
 | Plik | Obszar | Status |
 |---|---|---|
-| [features/01-auth.md](features/01-auth.md) | Konta, logowanie, role | Draft |
-| [features/02-events.md](features/02-events.md) | Wydarzenia (wiele edycji) | Draft |
-| [features/03-map-houses.md](features/03-map-houses.md) | Mapa ośrodka i domki | Draft |
-| [features/04-reservations.md](features/04-reservations.md) | Rezerwacja miejsc | Draft |
-| [features/05-cars.md](features/05-cars.md) | Samochody (zdjęcia, nazwy) | Draft |
-| [features/06-voting.md](features/06-voting.md) | Kategorie i głosowanie | Draft |
-| [features/07-notifications.md](features/07-notifications.md) | E-maile systemowe | Draft |
-| [features/08-deployment.md](features/08-deployment.md) | Wdrożenie na VPS, backup | Draft |
-| [design/architecture.md](design/architecture.md) | Architektura | Draft |
-| [design/data-model.md](design/data-model.md) | Model danych | Draft |
-| [design/routes.md](design/routes.md) | Strony, akcje, API | Draft |
+| [features/01-auth.md](features/01-auth.md) | Konta, logowanie, role | Done (MUST+SHOULD; COULD AUTH-013 — backlog) |
+| [features/02-events.md](features/02-events.md) | Wydarzenia (wiele edycji) | Done (COULD EVT-009 — backlog) |
+| [features/03-map-houses.md](features/03-map-houses.md) | Mapa ośrodka i domki | Done (COULD MAP-026 częściowo: legenda) |
+| [features/04-reservations.md](features/04-reservations.md) | Rezerwacja miejsc | Done (COULD RES-012 — backlog) |
+| [features/05-cars.md](features/05-cars.md) | Samochody (zdjęcia, nazwy) | Done (COULD CAR-008 — backlog) |
+| [features/06-voting.md](features/06-voting.md) | Kategorie i głosowanie | Done (COULD VOTE-010 — backlog) |
+| [features/07-notifications.md](features/07-notifications.md) | E-maile systemowe | Done (COULD ADM-005 — backlog) |
+| [features/08-deployment.md](features/08-deployment.md) | Wdrożenie na VPS, backup | In progress — lokalnie Done; wdrożenie na VPS czeka na domenę (Q12) |
+| [design/architecture.md](design/architecture.md) | Architektura | Done |
+| [design/data-model.md](design/data-model.md) | Model danych | Done |
+| [design/routes.md](design/routes.md) | Strony, akcje, API | Done |

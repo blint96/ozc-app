@@ -1,6 +1,6 @@
 # 02 — Wydarzenia (wiele edycji)
 
-**Status:** Draft · **Obszar:** `EVT`
+**Status:** Done (MUST + SHOULD; wymagania COULD w backlogu M7) · **Obszar:** `EVT`
 
 ## User stories
 - Jako admin chcę tworzyć kolejne edycje zlotu, żeby co roku nie stawiać systemu od nowa.
