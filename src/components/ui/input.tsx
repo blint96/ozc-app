@@ -2,10 +2,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const base =
-  "flex w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-base sm:text-sm shadow-sm placeholder:text-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:border-primary disabled:opacity-50 aria-[invalid=true]:border-red-500";
+  "flex w-full rounded-lg border border-zinc-900/10 bg-white px-3 py-2 text-base sm:text-sm shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow placeholder:text-zinc-400 hover:border-zinc-900/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-500/15 focus-visible:border-orange-500 disabled:opacity-50 aria-[invalid=true]:border-red-500";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn(base, "h-10", className)} {...props} />;
+  return <input className={cn(base, "h-11", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -13,11 +13,11 @@ export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<H
 }
 
 export function Select({ className, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cn(base, "h-10", className)} {...props} />;
+  return <select className={cn(base, "h-11", className)} {...props} />;
 }
 
 export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLabelElement>) {
-  return <label className={cn("text-sm font-medium text-zinc-800", className)} {...props} />;
+  return <label className={cn("text-sm font-semibold text-zinc-800", className)} {...props} />;
 }
 
 export function Field({

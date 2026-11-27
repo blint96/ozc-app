@@ -35,18 +35,18 @@ export function CarGrid({ slug, cars }: { slug: string; cars: CarCard[] }) {
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="car-grid">
         {list.map((c) => (
           <li key={c.id}>
-            <Link href={`/e/${slug}/auta/${c.id}`} className="block overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md" data-testid={`car-${c.name}`}>
-              <div className="relative aspect-[4/3] bg-zinc-100">
+            <Link href={`/e/${slug}/auta/${c.id}`} className="group block overflow-hidden rounded-2xl border border-zinc-900/[0.07] bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-20px_rgb(0_0_0/0.35)]" data-testid={`car-${c.name}`}>
+              <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-zinc-100 to-zinc-200">
                 {c.thumb && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.thumb} alt={c.name} loading="lazy" className="h-full w-full object-cover" />
+                  <img src={c.thumb} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 )}
                 {c.startNumber !== null && (
-                  <span className="absolute left-2 top-2 rounded-md bg-black/70 px-2 py-0.5 text-sm font-bold text-white">#{c.startNumber}</span>
+                  <span className="absolute left-2 top-2 rounded-lg bg-ink/80 px-2 py-0.5 font-display text-sm font-black italic text-white ring-1 ring-white/15 backdrop-blur">#{c.startNumber}</span>
                 )}
               </div>
-              <div className="p-2.5">
-                <p className="line-clamp-2 text-sm font-semibold leading-tight">{c.name}</p>
+              <div className="p-3">
+                <p className="line-clamp-2 font-display text-sm font-bold leading-tight tracking-tight transition-colors group-hover:text-primary">{c.name}</p>
                 <p className="mt-0.5 text-xs text-zinc-500">{[c.year, c.ownerName].filter(Boolean).join(" · ")}</p>
               </div>
             </Link>

@@ -16,18 +16,21 @@ export function EventNav({ slug, name }: { slug: string; name: string }) {
     [`${base}/wyniki`, "Wyniki"],
   ] as const;
   return (
-    <div className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4">
-        <span className="mr-2 hidden whitespace-nowrap py-2 text-sm font-semibold md:inline">{name}</span>
+    <div className="sticky top-14 z-30 border-b border-zinc-900/[0.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150 print:hidden">
+      <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+        <span className="mr-3 hidden max-w-56 truncate whitespace-nowrap font-display text-sm font-bold tracking-tight md:inline">{name}</span>
         {items.map(([href, label]) => {
           const active = href === base ? path === base : path.startsWith(href);
           return (
             <Link
               key={href}
               href={href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "whitespace-nowrap border-b-2 px-3 py-2.5 text-sm",
-                active ? "border-primary font-medium text-primary" : "border-transparent text-zinc-600 hover:text-zinc-900",
+                "whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200",
+                active
+                  ? "bg-ink text-white shadow-[0_4px_14px_-4px_rgb(0_0_0/0.45)]"
+                  : "text-zinc-600 hover:bg-zinc-900/5 hover:text-zinc-900",
               )}
             >
               {label}

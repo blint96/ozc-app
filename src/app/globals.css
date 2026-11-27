@@ -1,30 +1,129 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #c2410c; /* orange-700 — motoryzacyjny akcent */
+  --color-primary: #c2410c; /* orange-700 — motoryzacyjny akcent (kontrast AA z białym tekstem) */
+  --color-primary-bright: #f97316; /* orange-500 — poświaty, gradienty */
+  --color-accent: #f59e0b; /* amber-500 — drugi kolor gradientu */
+  --color-ink: #0b0b0f; /* „karbon” — ciemne powierzchnie */
   --color-house-free: #16a34a;
   --color-house-partial: #eab308;
   --color-house-under: #ea580c;
   --color-house-full: #dc2626;
   --color-house-inactive: #71717a;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "Inter Tight", "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-glow: glow 6s ease-in-out infinite alternate;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes glow {
+    from {
+      opacity: 0.55;
+      transform: translate3d(-4%, 0, 0) scale(1);
+    }
+    to {
+      opacity: 0.9;
+      transform: translate3d(4%, -3%, 0) scale(1.08);
+    }
+  }
 }
 
 html {
   -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: #fafafa;
   color: #18181b;
+  background-color: #f6f6f7;
+  /* delikatna poświata u góry strony + siatka „asfaltu” */
+  background-image:
+    radial-gradient(1200px 500px at 85% -10%, rgb(249 115 22 / 0.08), transparent 60%),
+    radial-gradient(900px 400px at -10% 0%, rgb(245 158 11 / 0.06), transparent 60%);
+  background-attachment: fixed;
+  font-feature-settings: "cv11", "ss01";
 }
 
-.prose-simple h1, .prose-simple h2, .prose-simple h3 { font-weight: 600; margin: 1em 0 .5em; }
-.prose-simple h1 { font-size: 1.5rem; }
-.prose-simple h2 { font-size: 1.25rem; }
+::selection {
+  background: rgb(249 115 22 / 0.25);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+@utility text-gradient {
+  background-image: linear-gradient(100deg, var(--color-primary-bright), var(--color-accent) 60%, #fde68a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ciemna powierzchnia „karbon” z siatką i poświatą — hero, nagłówek. */
+@utility surface-ink {
+  color: white;
+  background-color: var(--color-ink);
+  background-image:
+    radial-gradient(700px 300px at 90% 0%, rgb(249 115 22 / 0.28), transparent 65%),
+    radial-gradient(500px 260px at 0% 100%, rgb(245 158 11 / 0.14), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    32px 32px,
+    32px 32px;
+}
+
+/* Szachownica mety — dekoracyjny pasek. */
+@utility checker {
+  background-image:
+    linear-gradient(45deg, currentColor 25%, transparent 25%, transparent 75%, currentColor 75%),
+    linear-gradient(45deg, currentColor 25%, transparent 25%, transparent 75%, currentColor 75%);
+  background-size: 12px 12px;
+  background-position:
+    0 0,
+    6px 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.prose-simple h1, .prose-simple h2, .prose-simple h3 { font-weight: 700; margin: 1.2em 0 .5em; }
+.prose-simple h1 { font-size: 1.6rem; }
+.prose-simple h2 { font-size: 1.3rem; }
 .prose-simple h3 { font-size: 1.1rem; }
-.prose-simple p { margin: .5em 0; }
-.prose-simple ul { list-style: disc; padding-left: 1.5em; margin: .5em 0; }
-.prose-simple ol { list-style: decimal; padding-left: 1.5em; margin: .5em 0; }
-.prose-simple a { color: var(--color-primary); text-decoration: underline; }
-.prose-simple strong { font-weight: 600; }
+.prose-simple p { margin: .6em 0; line-height: 1.7; color: #3f3f46; }
+.prose-simple ul { list-style: disc; padding-left: 1.5em; margin: .6em 0; }
+.prose-simple ol { list-style: decimal; padding-left: 1.5em; margin: .6em 0; }
+.prose-simple li { margin: .25em 0; line-height: 1.6; }
+.prose-simple li::marker { color: var(--color-primary-bright); }
+.prose-simple a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.prose-simple strong { font-weight: 600; color: #18181b; }
+.prose-simple > :first-child { margin-top: 0; }

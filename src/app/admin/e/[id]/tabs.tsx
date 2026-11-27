@@ -17,7 +17,7 @@ export function AdminEventTabs({ id }: { id: string }) {
   const path = usePathname();
   const base = `/admin/e/${id}`;
   return (
-    <nav className="-mx-4 flex gap-1 overflow-x-auto border-b border-zinc-200 px-4">
+    <nav className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl border border-zinc-900/[0.07] bg-white/70 p-1 shadow-sm backdrop-blur [scrollbar-width:none]">
       {TABS.map(([suffix, label]) => {
         const href = base + suffix;
         const active = suffix === "" ? path === base : path.startsWith(href);
@@ -25,9 +25,10 @@ export function AdminEventTabs({ id }: { id: string }) {
           <Link
             key={suffix}
             href={href}
+            aria-current={active ? "page" : undefined}
             className={cn(
-              "whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium",
-              active ? "border-primary text-primary" : "border-transparent text-zinc-600 hover:text-zinc-900",
+              "whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200",
+              active ? "bg-ink text-white shadow-[0_4px_14px_-4px_rgb(0_0_0/0.45)]" : "text-zinc-600 hover:bg-zinc-900/5 hover:text-zinc-900",
             )}
           >
             {label}

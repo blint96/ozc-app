@@ -98,13 +98,13 @@ export function MapView({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-2 sm:px-0">
         <MapLegend />
         {image && (
-          <div className="flex rounded-lg border border-zinc-200 bg-white p-0.5 text-sm" role="tablist">
+          <div className="flex rounded-xl border border-zinc-900/[0.07] bg-white/80 p-1 text-sm shadow-sm backdrop-blur" role="tablist">
             <button
               type="button"
               role="tab"
               aria-selected={view === "map"}
               onClick={() => setView("map")}
-              className={cn("flex items-center gap-1 rounded-md px-3 py-1.5 cursor-pointer", view === "map" && "bg-zinc-900 text-white")}
+              className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all cursor-pointer", view === "map" ? "bg-ink text-white shadow-[0_4px_14px_-4px_rgb(0_0_0/0.45)]" : "text-zinc-600 hover:text-zinc-900")}
             >
               <MapIcon className="h-4 w-4" /> Mapa
             </button>
@@ -113,7 +113,7 @@ export function MapView({
               role="tab"
               aria-selected={view === "list"}
               onClick={() => setView("list")}
-              className={cn("flex items-center gap-1 rounded-md px-3 py-1.5 cursor-pointer", view === "list" && "bg-zinc-900 text-white")}
+              className={cn("flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all cursor-pointer", view === "list" ? "bg-ink text-white shadow-[0_4px_14px_-4px_rgb(0_0_0/0.45)]" : "text-zinc-600 hover:text-zinc-900")}
             >
               <List className="h-4 w-4" /> Lista
             </button>
@@ -123,7 +123,7 @@ export function MapView({
       <div className="flex gap-4">
         <div className="min-w-0 flex-1">
           {view === "map" && image ? (
-            <SiteMap image={image} houses={houses} pois={pois} occupancy={occupancy} selectedId={selectedId} onSelect={select} className="max-h-[calc(100dvh-11rem)]" />
+            <SiteMap image={image} houses={houses} pois={pois} occupancy={occupancy} selectedId={selectedId} onSelect={select} className="max-h-[calc(100dvh-13rem)]" />
           ) : (
             <HouseList houses={houses} occupancy={occupancy} selectedId={selectedId} onSelect={select} />
           )}
@@ -131,7 +131,7 @@ export function MapView({
         {/* desktop: panel boczny */}
         {selected && (
           <aside className="hidden w-96 shrink-0 lg:block" data-testid="house-panel-desktop">
-            <div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <div className="sticky top-32 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-zinc-900/[0.07] bg-white/90 p-5 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.25)] backdrop-blur-xl animate-fade-up">
               <div className="flex justify-end">
                 <button type="button" onClick={() => select(null)} aria-label="Zamknij" className="rounded p-1 hover:bg-zinc-100 cursor-pointer">
                   <X className="h-5 w-5" />
@@ -145,9 +145,9 @@ export function MapView({
       {/* mobile: bottom sheet (AC-MAP-004) */}
       {selected && (
         <div className="lg:hidden">
-          <div className="fixed inset-0 z-40 bg-black/30" onClick={() => select(null)} aria-hidden />
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]" onClick={() => select(null)} aria-hidden />
           <div
-            className="fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-8 shadow-2xl"
+            className="fixed inset-x-0 bottom-0 z-50 max-h-[80dvh] overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 shadow-[0_-20px_60px_-15px_rgb(0_0_0/0.35)] animate-fade-up"
             role="dialog"
             aria-modal="true"
             aria-label={selected.name}
