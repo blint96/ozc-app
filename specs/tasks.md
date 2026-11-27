@@ -53,17 +53,17 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 ## M4 — Samochody
 | # | Zadanie | REQ |
 |---|---|---|
-| [ ] T4.1 | CRUD aut w panelu admina, flaga „widoczne” | CAR-001, CAR-004, CAR-007 |
-| [ ] T4.2 | Upload wielu zdjęć (drag & drop, kolejność, zdjęcie główne), weryfikacja HEIC | CAR-002, CAR-003 |
-| [ ] T4.3 | Galeria aut + strona auta z lightboxem | CAR-006 |
+| [x] T4.1 | CRUD aut w panelu admina, flaga „widoczne” | CAR-001, CAR-004, CAR-007 |
+| [x] T4.2 | Upload wielu zdjęć (drag & drop, kolejność, zdjęcie główne), weryfikacja HEIC | CAR-002, CAR-003 |
+| [x] T4.3 | Galeria aut + strona auta z lightboxem | CAR-006 |
 
 ## M5 — Głosowanie
 | # | Zadanie | REQ |
 |---|---|---|
-| [ ] T5.1 | CRUD kategorii | VOTE-001 |
-| [ ] T5.2 | `domain/voting.castVote` (upsert, okno, auto z tego samego wydarzenia) + testy | VOTE-002, VOTE-004, VOTE-005 |
-| [ ] T5.3 | UI głosowania (mobile-first, postęp „2/3”) + głosowanie ze strony auta | VOTE-003, VOTE-009 |
-| [ ] T5.4 | Panel wyników admina, otwieranie/zamykanie, publikacja, strona wyników | VOTE-006…008 |
+| [x] T5.1 | CRUD kategorii | VOTE-001 |
+| [x] T5.2 | `domain/voting.castVote` (upsert, okno, auto z tego samego wydarzenia) + testy | VOTE-002, VOTE-004, VOTE-005 |
+| [x] T5.3 | UI głosowania (mobile-first, postęp „2/3”) + głosowanie ze strony auta | VOTE-003, VOTE-009 |
+| [x] T5.4 | Panel wyników admina, otwieranie/zamykanie, publikacja, strona wyników | VOTE-006…008 |
 
 **🎯 Po M5: pełny MVP.**
 
@@ -82,9 +82,9 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 ## M6 — Utrzymanie i „SHOULD”
 | # | Zadanie | REQ |
 |---|---|---|
-| [ ] T6.2 | Duplikacja wydarzenia | EVT-007 |
+| [x] T6.2 | Duplikacja wydarzenia | EVT-007 |
 | [x] T6.4 | Ręczne rezerwacje admina dla osób bez konta | RES-010 |
-| [ ] T6.5 | Kody QR dla aut | VOTE-009 |
+| [x] T6.5 | Kody QR dla aut | VOTE-009 |
 | [ ] T6.6 | Opcjonalne e-maile (SMTP + outbox): potwierdzenie/anulowanie/przeniesienie | ADM-001…004 |
 | [ ] T6.7 | Usuwanie konta + anonimizacja | AUTH-012 |
 | [ ] T6.8 | POI na mapie, tabela domków z edycją masową | MAP-007, MAP-008 |

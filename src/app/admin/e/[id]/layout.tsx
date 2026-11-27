@@ -17,14 +17,16 @@ export default async function AdminEventLayout({
   if (!event) notFound();
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3 print:hidden">
         <h1 className="text-2xl font-bold">{event.name}</h1>
         <EventStatusBadge status={event.status} />
         <Link href={`/e/${event.slug}`} className="ml-auto flex items-center gap-1 text-sm text-primary hover:underline">
           Podgląd strony <ExternalLink className="h-3.5 w-3.5" />
         </Link>
       </div>
-      <AdminEventTabs id={event.id} />
+      <div className="print:hidden">
+        <AdminEventTabs id={event.id} />
+      </div>
       <div className="mt-6">{children}</div>
     </div>
   );

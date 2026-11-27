@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="pl">
       <body className="antialiased min-h-dvh flex flex-col">
-        <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur">
+        <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur print:hidden">
           <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
             <Link href="/" className="flex items-center gap-2 font-bold text-lg">
               <CarFront className="h-6 w-6 text-primary" aria-hidden />
@@ -65,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-zinc-200 py-6 text-center text-xs text-zinc-500">
+        <footer className="border-t border-zinc-200 py-6 text-center text-xs text-zinc-500 print:hidden">
           OZC — system zapisów na zlot · <Link href="/regulamin" className="underline">Regulamin i RODO</Link>
         </footer>
       </body>
