@@ -25,6 +25,7 @@
 | REQ-MAP-007 | SHOULD | Lista domków w formie tabeli obok mapy (edycja masowa pojemności/cen, import CSV). |
 | REQ-MAP-008 | SHOULD | Elementy POI (bez rezerwacji) z etykietą i ikoną. |
 | REQ-MAP-009 | COULD | Podmiana obrazu mapy z zachowaniem kształtów (współrzędne względne). |
+| REQ-MAP-010 | SHOULD | Opcjonalny atrybut domku **minimalna liczba osób** (puste = brak minimum; 1 ≤ min ≤ liczba slotów). Informacyjny — nie blokuje rezerwacji. Edytowalny w formularzu domku, tabeli domków i imporcie CSV (5. kolumna `min_osob`). |
 
 ## Wymagania — uczestnik (widok mapy)
 
@@ -36,6 +37,7 @@
 | REQ-MAP-023 | MUST | Mapa obsługuje zoom i przesuwanie (kółko, pinch, przyciski +/−), działa płynnie na telefonie przy 100 domkach. |
 | REQ-MAP-024 | MUST | Alternatywny widok **listy domków** (filtr: tylko z wolnymi slotami) — dostępność i słabe telefony. |
 | REQ-MAP-025 | SHOULD | Stan obłożenia odświeża się automatycznie (polling co 15 s lub po fokusie karty) — żeby w szczycie zapisów nie klikać w zajęte domki. |
+| REQ-MAP-027 | SHOULD | Domek aktywny z minimum, w którym zajęto **od 1 do min−1** miejsc, ma osobny stan **poniżej minimum** (pomarańczowy, wzór w kropki, „!” w etykiecie) — na mapie, w liście, w panelu szczegółów (z informacją „min. N os.”) i w tabeli admina. Pusty domek pozostaje „wolny”. |
 | REQ-MAP-026 | COULD | Legenda i podświetlenie domku po najechaniu na pozycję z listy. |
 
 ## Kryteria akceptacji
@@ -45,4 +47,5 @@
 - **AC-MAP-003** — *Given* domek 6-osobowy z 6 rezerwacjami, *When* uczestnik otworzy mapę, *Then* domek jest oznaczony jako pełny, a „Rezerwuj” jest nieaktywne.
 - **AC-MAP-004** — *Given* telefon 375 px szerokości, *When* uczestnik dotknie domku, *Then* otwiera się bottom sheet ze szczegółami bez przeładowania strony.
 - **AC-MAP-005** — *Given* gość (niezalogowany), *When* otworzy mapę, *Then* widzi obłożenie, ale **nie** widzi nicków; „Rezerwuj” prowadzi do logowania/rejestracji i wraca do tego domku.
+- **AC-MAP-007** — *Given* domek 6-osobowy z minimum 4 i 2 rezerwacjami, *When* uczestnik otworzy mapę, *Then* domek jest oznaczony jako „poniżej minimum” (2/4 os.), a „Rezerwuj” pozostaje aktywne; po 4. rezerwacji staje się „częściowo zajęty”.
 - **AC-MAP-006** — *Given* „Bambo” i „Kizior” zarezerwowali miejsca w 4-osobowym Domku 7, *When* zalogowany uczestnik otworzy Domek 7, *Then* widzi listę: Bambo, Kizior, wolne, wolne — i żadnych e-maili ani nazwisk.

@@ -110,6 +110,7 @@ export async function duplicateEvent(
           name: h.name,
           description: h.description,
           capacity: h.capacity,
+          minOccupancy: h.minOccupancy,
           pricePerSlot: h.pricePerSlot,
           active: h.active,
           shape: h.shape as Prisma.InputJsonValue,

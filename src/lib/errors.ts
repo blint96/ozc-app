@@ -27,6 +27,7 @@ const MESSAGES: Record<DomainErrorCode, string | ((d: Record<string, unknown>) =
   DeadlinePassed: "Termin anulowania minął — skontaktuj się z organizatorem.",
   NotOwner: "To nie jest Twoja rezerwacja.",
   SameHouse: "Już jesteś w tym domku.",
+  MinAboveCapacity: (d) => `Minimalna liczba osób nie może przekraczać liczby slotów${d.house ? ` (${d.house})` : ""}`,
   CapacityBelowTaken: (d) => `Zajęte ${d.taken} miejsca${d.house ? ` (${d.house})` : ""}`,
   HouseHasReservations: (d) =>
     `Domek ${d.house ?? ""} ma aktywne rezerwacje — najpierw je anuluj lub przenieś.`,

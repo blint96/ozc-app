@@ -8,11 +8,12 @@ import type { MapHouse, Occupancy } from "./types";
 
 const DOT = {
   free: "bg-house-free",
+  under: "bg-house-under",
   partial: "bg-house-partial",
   full: "bg-house-full",
   inactive: "bg-house-inactive",
 };
-const TXT = { free: "wolny", partial: "częściowo zajęty", full: "pełny", inactive: "niedostępny" };
+const TXT = { free: "wolny", under: "poniżej minimum osób", partial: "częściowo zajęty", full: "pełny", inactive: "niedostępny" };
 
 /** REQ-MAP-024: lista domków z filtrem „tylko z wolnymi slotami”. */
 export function HouseList({
@@ -28,8 +29,8 @@ export function HouseList({
 }) {
   const [onlyFree, setOnlyFree] = useState(false);
   const rows = houses
-    .map((h) => ({ h, o: occupancy[h.id] ?? { taken: 0, capacity: h.capacity, active: h.active } }))
-    .filter(({ o }) => !onlyFree || houseState(o) === "free" || houseState(o) === "partial");
+    .map((h) => ({ h, o: occupancy[h.id] ?? { taken: 0, capacity: h.capacity, minOccupancy: h.minOccupancy, active: h.active } }))
+    .filter(({ o }) => !onlyFree || ["free", "under", "partial"].includes(houseState(o)));
   return (
     <div className="rounded-xl border border-zinc-200 bg-white" data-testid="house-list">
       <label className="flex items-center gap-2 border-b border-zinc-200 p-3 text-sm">
@@ -56,6 +57,7 @@ export function HouseList({
                   </span>
                   <span className="block text-xs text-zinc-500">
                     {TXT[st]}
+                    {o.minOccupancy != null && <> · min. {o.minOccupancy} os.</>}
                     {formatPrice(h.pricePerSlot) && <> · {formatPrice(h.pricePerSlot)} / os.</>}
                   </span>
                 </span>

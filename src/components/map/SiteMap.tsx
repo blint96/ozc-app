@@ -8,6 +8,7 @@ import { shortLabel, type MapHouse, type MapImage, type MapPoiView, type Occupan
 
 const STYLE: Record<HouseState, { fill: string; pattern?: string; label: string }> = {
   free: { fill: "var(--color-house-free)", label: "wolny" },
+  under: { fill: "var(--color-house-under)", pattern: "url(#pat-under)", label: "poniżej minimum osób" },
   partial: { fill: "var(--color-house-partial)", pattern: "url(#pat-partial)", label: "częściowo zajęty" },
   full: { fill: "var(--color-house-full)", pattern: "url(#pat-full)", label: "pełny" },
   inactive: { fill: "var(--color-house-inactive)", pattern: "url(#pat-inactive)", label: "niedostępny" },
@@ -75,6 +76,10 @@ export function SiteMap({
                 <rect width="16" height="16" fill="var(--color-house-partial)" />
                 <rect width="5" height="16" fill="#fff" opacity=".45" />
               </pattern>
+              <pattern id="pat-under" width="14" height="14" patternUnits="userSpaceOnUse">
+                <rect width="14" height="14" fill="var(--color-house-under)" />
+                <circle cx="7" cy="7" r="2.5" fill="#fff" opacity=".6" />
+              </pattern>
               <pattern id="pat-full" width="14" height="14" patternUnits="userSpaceOnUse">
                 <rect width="14" height="14" fill="var(--color-house-full)" />
                 <path d="M0 0L14 14M14 0L0 14" stroke="#fff" strokeWidth="2" opacity=".5" />
@@ -105,20 +110,20 @@ export function SiteMap({
               );
             })}
             {houses.map((h) => {
-              const o = occupancy[h.id] ?? { taken: 0, capacity: h.capacity, active: h.active };
+              const o = occupancy[h.id] ?? { taken: 0, capacity: h.capacity, minOccupancy: h.minOccupancy, active: h.active };
               const st = houseState(o);
               const s = STYLE[st];
               const [cx, cy] = polygonCentroid(h.shape);
               const free = Math.max(0, o.capacity - o.taken);
               const selected = selectedId === h.id;
-              const label = `${shortLabel(h.name)} · ${free}/${o.capacity}`;
+              const label = `${st === "under" ? "! " : ""}${shortLabel(h.name)} · ${free}/${o.capacity}`;
               const lw = label.length * fontSize * 0.62 + fontSize * (o.mine ? 1.6 : 0.8);
               return (
                 <g
                   key={h.id}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${h.name}: ${s.label}, wolne ${free} z ${o.capacity}${o.mine ? ", Twój domek" : ""}`}
+                  aria-label={`${h.name}: ${s.label}${st === "under" ? ` (${o.taken} z min. ${o.minOccupancy})` : ""}, wolne ${free} z ${o.capacity}${o.mine ? ", Twój domek" : ""}`}
                   data-testid={`house-${h.name}`}
                   data-state={st}
                   data-mine={o.mine ? "true" : undefined}
@@ -166,6 +171,7 @@ export function MapLegend() {
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-700" aria-label="Legenda">
       {item("bg-house-free/60", "wolny")}
+      {item("", "poniżej minimum osób", { background: "radial-gradient(circle, #fff9 2px, transparent 2.5px) 0 0 / 7px 7px, var(--color-house-under)" })}
       {item("", "częściowo zajęty", { background: "repeating-linear-gradient(45deg, var(--color-house-partial) 0 6px, #fde68a 6px 9px)" })}
       {item("", "pełny", { background: "repeating-linear-gradient(45deg, var(--color-house-full) 0 4px, #fca5a5 4px 6px)" })}
       {item("", "niedostępny", { background: "repeating-linear-gradient(-45deg, var(--color-house-inactive) 0 5px, #3f3f46 5px 7px)" })}

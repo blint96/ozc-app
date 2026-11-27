@@ -46,6 +46,7 @@ export async function saveMapShapes(
       if (h.id && !existingById.has(h.id)) throw new DomainError("NotFound");
       const t = h.id ? (taken.get(h.id) ?? 0) : 0;
       if (h.capacity < t) throw new DomainError("CapacityBelowTaken", { taken: t, house: h.name });
+      if (h.minOccupancy != null && h.minOccupancy > h.capacity) throw new DomainError("MinAboveCapacity", { house: h.name });
     }
     const toDelete = existing.filter((h) => !keepIds.has(h.id));
     for (const h of toDelete) {
@@ -66,6 +67,7 @@ export async function saveMapShapes(
       const data = {
         name: h.name.trim(),
         capacity: h.capacity,
+        minOccupancy: h.minOccupancy ?? null,
         pricePerSlot: h.pricePerSlot ?? null,
         description: h.description?.trim() || null,
         active: h.active,
@@ -92,6 +94,8 @@ export async function saveMapShapes(
 export interface HouseOccupancy {
   taken: number;
   capacity: number;
+  /** REQ-MAP-010: null = brak minimum */
+  minOccupancy: number | null;
   active: boolean;
   mine?: boolean;
   /** Nicki (lub podpisy rezerwacji ręcznych) — tylko dla zalogowanych (AC-MAP-005, AC-MAP-006). */
@@ -106,10 +110,10 @@ export async function getOccupancy(
 ): Promise<Record<string, HouseOccupancy>> {
   const houses = await db.house.findMany({
     where: { eventId },
-    select: { id: true, capacity: true, active: true },
+    select: { id: true, capacity: true, minOccupancy: true, active: true },
   });
   const out: Record<string, HouseOccupancy> = {};
-  for (const h of houses) out[h.id] = { taken: 0, capacity: h.capacity, active: h.active };
+  for (const h of houses) out[h.id] = { taken: 0, capacity: h.capacity, minOccupancy: h.minOccupancy, active: h.active };
   if (viewerId) for (const h of houses) out[h.id].names = [];
 
   const res = await db.reservation.findMany({
@@ -129,12 +133,17 @@ export async function getOccupancy(
   return out;
 }
 
-export type HouseState = "free" | "partial" | "full" | "inactive";
+export type HouseState = "free" | "under" | "partial" | "full" | "inactive";
 
-/** REQ-MAP-020 */
-export function houseState(o: Pick<HouseOccupancy, "taken" | "capacity" | "active">): HouseState {
+/**
+ * REQ-MAP-020, REQ-MAP-027: „under” = zajęto 1…min−1 miejsc (pusty domek pozostaje „free”).
+ */
+export function houseState(
+  o: Pick<HouseOccupancy, "taken" | "capacity" | "active"> & { minOccupancy?: number | null },
+): HouseState {
   if (!o.active) return "inactive";
   if (o.taken >= o.capacity) return "full";
+  if (o.taken > 0 && o.minOccupancy != null && o.taken < o.minOccupancy) return "under";
   if (o.taken > 0) return "partial";
   return "free";
 }

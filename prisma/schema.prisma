@@ -112,6 +112,7 @@ model House {
   name         String
   description  String?
   capacity     Int
+  minOccupancy Int? // REQ-MAP-010: null = brak minimum
   pricePerSlot Int? // grosze
   active       Boolean       @default(true)
   shape        Json // [[x,y],...] znormalizowane 0–1

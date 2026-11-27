@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { shortLabel, type Pt } from "./types";
 import type { ActionResult } from "@/server/action";
 import { HousePhotos } from "./HousePhotos";
+import { houseState } from "@/domain/map";
 import { parseHouseCsv, type HouseCsvRow } from "@/lib/house-csv";
 
 // ---------------- stan edytora (Zustand) ----------------
@@ -22,6 +23,7 @@ export interface EditorShape {
   id?: string;
   name: string; // nazwa domku albo etykieta POI
   capacity: number;
+  minOccupancy: string; // REQ-MAP-010: "" = brak minimum
   priceZl: string; // UI w złotych, zapis w groszach
   description: string;
   active: boolean;
@@ -106,6 +108,7 @@ export function toPayload(shapes: EditorShape[]) {
         id: s.id,
         name: s.name,
         capacity: s.capacity,
+        minOccupancy: s.minOccupancy.trim() === "" ? null : Number(s.minOccupancy),
         pricePerSlot: s.priceZl.trim() === "" ? null : Math.round(Number(s.priceZl.replace(",", ".")) * 100),
         description: s.description || null,
         active: s.active,
@@ -217,6 +220,7 @@ export function MapEditor({
       kind,
       name: kind === "house" ? nextHouseName(shapes) : "Nowy punkt",
       capacity: 4,
+      minOccupancy: "",
       priceZl: "",
       description: "",
       active: true,
@@ -545,6 +549,7 @@ export function MapEditor({
               }
               st.update(h.key, {
                 ...(r.capacity !== undefined ? { capacity: r.capacity } : {}),
+                ...(r.minOccupancy !== undefined ? { minOccupancy: r.minOccupancy === null ? "" : String(r.minOccupancy) } : {}),
                 ...(r.priceZl !== undefined ? { priceZl: r.priceZl } : {}),
                 ...(r.active !== undefined ? { active: r.active } : {}),
               });
@@ -572,6 +577,7 @@ function ShapeForm({
 }) {
   const isHouse = shape.kind === "house";
   const capErr = isHouse && shape.capacity < shape.taken ? `Zajęte ${shape.taken} miejsca — nie można zmniejszyć poniżej.` : undefined;
+  const minErr = isHouse ? minOccupancyError(shape) : undefined;
   return (
     <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-4" data-testid="shape-form">
       <h3 className="font-semibold">{isHouse ? "Domek" : "Punkt na mapie (POI)"}</h3>
@@ -588,6 +594,16 @@ function ShapeForm({
                 min={Math.max(1, shape.taken)}
                 value={shape.capacity}
                 onChange={(e) => onChange({ capacity: Math.max(1, Number(e.target.value) || 1) })}
+              />
+            </Field>
+            <Field label="Min. liczba osób" name="shape-min" error={minErr} hint={minErr ? undefined : "puste = brak minimum"}>
+              <Input
+                id="shape-min"
+                type="number"
+                min={1}
+                max={shape.capacity}
+                value={shape.minOccupancy}
+                onChange={(e) => onChange({ minOccupancy: e.target.value })}
               />
             </Field>
             <Field label="Cena / os. (zł)" name="shape-price">
@@ -620,6 +636,21 @@ function ShapeForm({
   );
 }
 
+/** REQ-MAP-010: walidacja pola „min. liczba osób” (puste = brak minimum). */
+function minOccupancyError(s: Pick<EditorShape, "minOccupancy" | "capacity">): string | undefined {
+  if (s.minOccupancy.trim() === "") return undefined;
+  const n = Number(s.minOccupancy);
+  if (!Number.isInteger(n) || n < 1) return "Podaj liczbę ≥ 1 albo zostaw puste.";
+  if (n > s.capacity) return "Nie może przekraczać liczby slotów.";
+  return undefined;
+}
+
+/** REQ-MAP-027: zajęte 1…min−1 miejsc w aktywnym domku. */
+function isUnderMin(s: EditorShape): boolean {
+  const min = s.minOccupancy.trim() === "" ? null : Number(s.minOccupancy);
+  return houseState({ taken: s.taken, capacity: s.capacity, active: s.active, minOccupancy: min }) === "under";
+}
+
 /** REQ-MAP-007: tabela domków z edycją masową pojemności, cen i aktywności. */
 function HouseTable({
   houses,
@@ -641,14 +672,22 @@ function HouseTable({
           <tr>
             <th className="p-2">Nazwa</th>
             <th className="p-2">Sloty</th>
+            <th className="p-2">Min. osób</th>
             <th className="p-2">Zajęte</th>
             <th className="p-2">Cena / os. (zł)</th>
             <th className="p-2">Aktywny</th>
           </tr>
         </thead>
         <tbody>
-          {houses.map((h) => (
-            <tr key={h.key} className={cn("border-t border-zinc-100", h.key === selected && "bg-primary/5")} onClick={() => onSelect(h.key)}>
+          {houses.map((h) => {
+            const under = isUnderMin(h);
+            return (
+            <tr
+              key={h.key}
+              className={cn("border-t border-zinc-100", under && "bg-orange-50", h.key === selected && "bg-primary/5")}
+              onClick={() => onSelect(h.key)}
+              data-under-min={under ? "true" : undefined}
+            >
               <td className="p-2">
                 <Input className="h-8" value={h.name} onChange={(e) => onChange(h.key, { name: e.target.value })} aria-label="Nazwa" />
               </td>
@@ -662,7 +701,20 @@ function HouseTable({
                   aria-label="Sloty"
                 />
               </td>
-              <td className="p-2 tabular-nums">{h.taken}</td>
+              <td className="p-2">
+                <Input
+                  className={cn("h-8 w-20", minOccupancyError(h) && "border-red-500")}
+                  type="number"
+                  min={1}
+                  value={h.minOccupancy}
+                  onChange={(e) => onChange(h.key, { minOccupancy: e.target.value })}
+                  aria-label="Min. osób"
+                />
+              </td>
+              <td className={cn("p-2 tabular-nums", under && "font-semibold text-orange-700")} title={under ? "Poniżej minimalnej liczby osób" : undefined}>
+                {under && "! "}
+                {h.taken}
+              </td>
               <td className="p-2">
                 <Input className="h-8 w-24" inputMode="decimal" value={h.priceZl} onChange={(e) => onChange(h.key, { priceZl: e.target.value })} aria-label="Cena" />
               </td>
@@ -670,12 +722,14 @@ function HouseTable({
                 <Checkbox checked={h.active} onChange={(e) => onChange(h.key, { active: e.target.checked })} aria-label="Aktywny" />
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
         <tfoot className="bg-zinc-50 text-zinc-700">
           <tr>
             <td className="p-2 font-medium">Razem: {houses.length} domków</td>
             <td className="p-2 tabular-nums">{totals.cap}</td>
+            <td />
             <td className="p-2 tabular-nums">{totals.taken}</td>
             <td colSpan={2} />
           </tr>
@@ -694,7 +748,7 @@ function CsvImport({ onApply }: { onApply: (rows: HouseCsvRow[]) => string[] }) 
       <summary className="cursor-pointer text-sm font-medium">Import CSV (masowa zmiana slotów / cen)</summary>
       <div className="mt-3 space-y-2">
         <p className="text-xs text-zinc-500">
-          Format: <code>nazwa;sloty;cena_zl;aktywny</code> — np. <code>Domek 7;6;300;tak</code>. Domki dopasowywane po nazwie; puste pole = bez
+          Format: <code>nazwa;sloty;cena_zl;aktywny;min_osob</code> — np. <code>Domek 7;6;300;tak;4</code> (<code>min_osob</code> = <code>-</code> usuwa minimum). Domki dopasowywane po nazwie; puste pole = bez
           zmian. Po imporcie kliknij „Zapisz”.
         </p>
         <Textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder={"nazwa;sloty;cena;aktywny\nDomek 1;6;300;tak"} aria-label="CSV" />

@@ -38,9 +38,13 @@ export function QuickVote({
                   setMsg(r.ok ? { ok: true, text: `${r.message} (${c.name})` } : { ok: false, text: r.error });
                 })
               }
-              className="justify-start"
+              // Długie nazwy kategorii mają się zawijać, a nie wychodzić poza przycisk.
+              className="h-auto min-h-10 min-w-0 justify-start whitespace-normal py-2 text-left"
             >
-              {c.icon} {here ? `Twój głos: ${c.name}` : elsewhere ? `Przenieś głos: ${c.name}` : `Głosuj: ${c.name}`}
+              {c.icon && <span className="shrink-0">{c.icon}</span>}
+              <span className="min-w-0 break-words">
+                {here ? `Twój głos: ${c.name}` : elsewhere ? `Przenieś głos: ${c.name}` : `Głosuj: ${c.name}`}
+              </span>
             </Button>
           );
         })}

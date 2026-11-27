@@ -7,6 +7,7 @@ export interface MapHouse {
   name: string;
   shape: Pt[];
   capacity: number;
+  minOccupancy: number | null;
   active: boolean;
   description: string | null;
   pricePerSlot: number | null;

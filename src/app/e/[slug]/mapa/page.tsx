@@ -47,6 +47,7 @@ export default async function MapPage({ params }: { params: Promise<{ slug: stri
           name: h.name,
           shape: h.shape as Pt[],
           capacity: h.capacity,
+          minOccupancy: h.minOccupancy,
           active: h.active,
           description: h.description,
           pricePerSlot: h.pricePerSlot,

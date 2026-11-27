@@ -139,6 +139,8 @@ export const houseInputSchema = z.object({
   id: z.string().optional(), // brak = nowy domek
   name: z.string().trim().min(1, { error: "Podaj nazwę domku" }).max(60),
   capacity: z.coerce.number().int().min(1, { error: "Min. 1 slot" }).max(100),
+  // REQ-MAP-010: null = brak minimum; ≤ capacity sprawdzane w saveMapShapes
+  minOccupancy: z.coerce.number().int().min(1, { error: "Min. 1 osoba" }).max(100).nullable().optional(),
   pricePerSlot: z.coerce.number().int().min(0).max(10_000_000).nullable().optional(),
   description: z.string().trim().max(5000).nullable().optional(),
   active: z.boolean().default(true),

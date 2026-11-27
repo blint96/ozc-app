@@ -26,6 +26,7 @@ export type DomainErrorCode =
   | "NotOwner"
   | "SameHouse"
   | "CapacityBelowTaken"
+  | "MinAboveCapacity"
   | "HouseHasReservations"
   | "DuplicateName"
   | "InvalidImage"

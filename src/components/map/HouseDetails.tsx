@@ -10,6 +10,7 @@ import { UserRound } from "lucide-react";
 
 const STATE_BADGE = {
   free: <Badge variant="green">wolny</Badge>,
+  under: <Badge variant="orange">poniżej minimum osób</Badge>,
   partial: <Badge variant="yellow">częściowo zajęty</Badge>,
   full: <Badge variant="red">pełny</Badge>,
   inactive: <Badge>niedostępny</Badge>,
@@ -27,7 +28,7 @@ export function HouseDetails({
   reservation: ReservationContext;
   onChanged: () => void;
 }) {
-  const o = occupancy ?? { taken: 0, capacity: house.capacity, active: house.active };
+  const o = occupancy ?? { taken: 0, capacity: house.capacity, minOccupancy: house.minOccupancy, active: house.active };
   const st = houseState(o);
   const free = Math.max(0, o.capacity - o.taken);
   const [photo, setPhoto] = useState(0);
@@ -44,6 +45,12 @@ export function HouseDetails({
           Wolne miejsca: <strong>{free}</strong> z {o.capacity}
           {price && <> · {price} / os.</>}
         </p>
+        {o.minOccupancy != null && (
+          <p className={st === "under" ? "mt-1 text-sm font-medium text-orange-700" : "mt-1 text-sm text-zinc-600"} data-testid="house-min">
+            Minimalna liczba osób: <strong>{o.minOccupancy}</strong>
+            {st === "under" && <> — brakuje jeszcze {o.minOccupancy - o.taken}</>}
+          </p>
+        )}
       </div>
       {house.photos.length > 0 && (
         <div>

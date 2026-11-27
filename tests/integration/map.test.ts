@@ -49,6 +49,18 @@ describe("zapis mapy", () => {
     await saveMapShapes(db, ev.id, { houses: [h("Domek 1", 4, { id: house.id })], pois: [] });
   });
 
+  test("REQ-MAP-010: minimalna liczba osób zapisywana; > slotów odrzucona", async () => {
+    const ev = await eventWithMap();
+    const [saved] = await saveMapShapes(db, ev.id, saveMapSchema.parse({ houses: [h("Domek 1", 6, { minOccupancy: 4 })], pois: [] }));
+    expect(saved.minOccupancy).toBe(4);
+    await expect(
+      saveMapShapes(db, ev.id, { houses: [h("Domek 1", 3, { id: saved.id, minOccupancy: 4 })], pois: [] }),
+    ).rejects.toMatchObject({ code: "MinAboveCapacity" });
+    expect(() => saveMapSchema.parse({ houses: [h("A", 4, { minOccupancy: 0 })] })).toThrow();
+    const [cleared] = await saveMapShapes(db, ev.id, saveMapSchema.parse({ houses: [h("Domek 1", 6, { id: saved.id, minOccupancy: null })] }));
+    expect(cleared.minOccupancy).toBeNull();
+  });
+
   test("REQ-MAP-006: nie można usunąć domku z aktywnymi rezerwacjami", async () => {
     const ev = await eventWithMap();
     const a = await makeHouse(ev.id, { name: "A" });
@@ -92,6 +104,15 @@ describe("stany domków", () => {
     expect(houseState({ taken: 2, capacity: 4, active: true })).toBe("partial");
     expect(houseState({ taken: 6, capacity: 6, active: true })).toBe("full");
     expect(houseState({ taken: 0, capacity: 6, active: false })).toBe("inactive");
+  });
+
+  test("REQ-MAP-027 / AC-MAP-007: stan „poniżej minimum”", () => {
+    expect(houseState({ taken: 0, capacity: 6, minOccupancy: 4, active: true })).toBe("free");
+    expect(houseState({ taken: 2, capacity: 6, minOccupancy: 4, active: true })).toBe("under");
+    expect(houseState({ taken: 4, capacity: 6, minOccupancy: 4, active: true })).toBe("partial");
+    expect(houseState({ taken: 2, capacity: 2, minOccupancy: 2, active: true })).toBe("full");
+    expect(houseState({ taken: 2, capacity: 6, minOccupancy: null, active: true })).toBe("partial");
+    expect(houseState({ taken: 2, capacity: 6, minOccupancy: 4, active: false })).toBe("inactive");
   });
 
   test("REQ-MAP-021: centroid etykiety", () => {
