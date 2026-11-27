@@ -49,15 +49,12 @@ const norm = (pts: [number, number][]) => pts.map(([x, y]) => [+(x / W).toFixed(
 function mapSvg(): string {
   const houses = HOUSES.map((h) => {
     const pts = h.poly ?? rectPts(h.rect!);
-    const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
-    const cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
     return `<polygon points="${pts.map((p) => p.join(",")).join(" ")}" fill="#a16207" stroke="#451a03" stroke-width="3"/>
       <polygon points="${pts.map((p) => `${p[0] + 6},${p[1] + 6}`).join(" ")}" fill="none" stroke="#78350f" stroke-width="1" opacity=".5"/>
-      <text x="${cx}" y="${cy + 8}" font-size="26" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#fff7ed">${h.name.replace("Domek ", "")}</text>`;
+`;
   }).join("\n");
   const pois = POIS.map(
-    (p) => `<rect x="${p.rect.x}" y="${p.rect.y}" width="${p.rect.w}" height="${p.rect.h}" rx="8" fill="#d4d4d8" stroke="#52525b" stroke-width="2"/>
-      <text x="${p.rect.x + p.rect.w / 2}" y="${p.rect.y + p.rect.h / 2 + 8}" font-size="24" font-family="sans-serif" text-anchor="middle" fill="#27272a">${p.label}</text>`,
+    (p) => `<rect x="${p.rect.x}" y="${p.rect.y}" width="${p.rect.w}" height="${p.rect.h}" rx="8" fill="#d4d4d8" stroke="#52525b" stroke-width="2"/>`,
   ).join("\n");
   const trees = Array.from({ length: 70 }, (_, i) => {
     const x = (i * 337) % W;

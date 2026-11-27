@@ -28,7 +28,7 @@ export default defineConfig({
     timezoneId: "Europe/Warsaw",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile/ },
     { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 375, height: 760 } }, grep: /@mobile/ },
   ],
   webServer: {

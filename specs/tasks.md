@@ -30,13 +30,13 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 ## M2 — Mapa i domki
 | # | Zadanie | REQ |
 |---|---|---|
-| [ ] T2.1 | Pipeline uploadu obrazów (magic bytes, sharp, EXIF strip, WebP, hash) do `./data/uploads` + serwowanie w dev | MAP-001, CAR-003 |
-| [ ] T2.2 | Komponent `SiteMap` (SVG + zoom/pan + pinch), renderowanie kształtów i liczników slotów | MAP-020, MAP-021, MAP-023 |
-| [ ] T2.3 | `MapEditor`: prostokąt, wielokąt, zaznaczanie, przesuwanie wierzchołków, usuwanie | MAP-002, MAP-003 |
-| [ ] T2.4 | Formularz domku (nazwa, sloty, cena, opis, zdjęcia) + walidacje slotów/usuwania | MAP-004…006 |
-| [ ] T2.5 | Panel domku (sidebar / bottom sheet), deep link `?house=` | MAP-022, AC-MAP-004, AC-MAP-005 |
-| [ ] T2.6 | Widok listy domków z filtrem „wolne sloty” | MAP-024 |
-| [ ] T2.7 | Endpoint obłożenia + polling | MAP-025 |
+| [x] T2.1 | Pipeline uploadu obrazów (magic bytes, sharp, EXIF strip, WebP, hash) do `./data/uploads` + serwowanie w dev | MAP-001, CAR-003 |
+| [x] T2.2 | Komponent `SiteMap` (SVG + zoom/pan + pinch), renderowanie kształtów i liczników slotów | MAP-020, MAP-021, MAP-023 |
+| [x] T2.3 | `MapEditor`: prostokąt, wielokąt, zaznaczanie, przesuwanie wierzchołków, usuwanie | MAP-002, MAP-003 |
+| [x] T2.4 | Formularz domku (nazwa, sloty, cena, opis, zdjęcia) + walidacje slotów/usuwania | MAP-004…006 |
+| [x] T2.5 | Panel domku (sidebar / bottom sheet), deep link `?house=` | MAP-022, AC-MAP-004, AC-MAP-005 |
+| [x] T2.6 | Widok listy domków z filtrem „wolne sloty” | MAP-024 |
+| [x] T2.7 | Endpoint obłożenia + polling | MAP-025 |
 
 ## M3 — Rezerwacje (rdzeń — najwięcej testów)
 | # | Zadanie | REQ |
