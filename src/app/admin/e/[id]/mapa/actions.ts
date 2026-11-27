@@ -9,6 +9,7 @@ import { fileToBuffer, storeHousePhoto, storeMapImage } from "@/server/uploads";
 import { audit } from "@/server/audit";
 import { formStr, toActionError, type ActionResult } from "@/server/action";
 import { DomainError } from "@/domain/errors";
+import { assertEventWritable } from "@/domain/guards";
 
 const MAX_HOUSE_PHOTOS = 5;
 
@@ -17,6 +18,7 @@ export async function uploadMapAction(_p: ActionResult | null, fd: FormData): Pr
   try {
     const admin = await requireAdmin();
     const eventId = formStr(fd, "eventId");
+    await assertEventWritable(db, eventId);
     const file = fd.get("image");
     if (!(file instanceof File) || file.size === 0) throw new DomainError("InvalidImage");
     const img = await storeMapImage(await fileToBuffer(file), eventId);
@@ -56,14 +58,20 @@ export async function uploadHousePhotosAction(_p: ActionResult | null, fd: FormD
   try {
     await requireAdmin();
     const houseId = formStr(fd, "houseId");
-    const house = await db.house.findUniqueOrThrow({ where: { id: houseId }, include: { _count: { select: { photos: true } } } });
+    const house = await db.house.findUniqueOrThrow({ where: { id: houseId } });
+    await assertEventWritable(db, house.eventId);
     const files = fd.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
-    if (house._count.photos + files.length > MAX_HOUSE_PHOTOS) throw new DomainError("TooManyPhotos", { max: MAX_HOUSE_PHOTOS });
-    let order = house._count.photos;
-    for (const f of files) {
-      const img = await storeHousePhoto(await fileToBuffer(f), house.eventId);
-      await db.housePhoto.create({ data: { houseId, path: img.path, sortOrder: order++ } });
-    }
+    if (files.length > MAX_HOUSE_PHOTOS) throw new DomainError("TooManyPhotos", { max: MAX_HOUSE_PHOTOS });
+    // przetwarzanie poza transakcją, zapis z blokadą wiersza domku (limit 5 także przy równoległych uploadach)
+    const stored: { path: string }[] = [];
+    for (const f of files) stored.push(await storeHousePhoto(await fileToBuffer(f), house.eventId));
+    await db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "House" WHERE id = ${houseId} FOR UPDATE`;
+      const count = await tx.housePhoto.count({ where: { houseId } });
+      if (count + stored.length > MAX_HOUSE_PHOTOS) throw new DomainError("TooManyPhotos", { max: MAX_HOUSE_PHOTOS });
+      let order = count;
+      for (const img of stored) await tx.housePhoto.create({ data: { houseId, path: img.path, sortOrder: order++ } });
+    });
     revalidatePath(`/admin/e/${house.eventId}/mapa`);
     return { ok: true, message: `Dodano zdjęcia: ${files.length}.` };
   } catch (e) {
@@ -74,7 +82,9 @@ export async function uploadHousePhotosAction(_p: ActionResult | null, fd: FormD
 export async function deleteHousePhotoAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     await requireAdmin();
-    const photo = await db.housePhoto.delete({ where: { id: formStr(fd, "photoId") }, include: { house: true } });
+    const cur = await db.housePhoto.findUniqueOrThrow({ where: { id: formStr(fd, "photoId") }, include: { house: true } });
+    await assertEventWritable(db, cur.house.eventId);
+    const photo = await db.housePhoto.delete({ where: { id: cur.id }, include: { house: true } });
     revalidatePath(`/admin/e/${photo.house.eventId}/mapa`);
     return { ok: true };
   } catch (e) {

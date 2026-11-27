@@ -13,9 +13,9 @@
 		-Server
 	}
 
-	# limit rozmiaru żądań (upload zdjęć: 15 MB/plik)
+	# limit rozmiaru żądań (zdjęcia: 15 MB/plik; domek: do 5 plików w jednym żądaniu)
 	request_body {
-		max_size 40MB
+		max_size 80MB
 	}
 
 	# REQ-OPS-007: uploady serwowane statycznie z wolumenu, nazwy z hashem → cache immutable

@@ -42,3 +42,6 @@ z tabeli „Otwarte” albo jako drobne doprecyzowania. Do potwierdzenia przez w
 | D5 | Głos na auto ukryte | Odrzucany (jak auto spoza wydarzenia) | `domain/voting.ts` |
 | D6 | Usunięcie domku | Usuwa też jego **anulowane** (historyczne) rezerwacje; aktywne blokują usunięcie | `domain/map.ts` |
 | D7 | Eksport CSV | Separator `;` (polski Excel), tylko aktywne rezerwacje, komórki zaczynające się od `= + - @` poprzedzone `'` (ochrona przed formułami) | `lib/csv.ts` |
+| D8 | ARCHIVED a akcje admina | „Całkowicie tylko do odczytu” obejmuje też admina (mapa, auta, kategorie, wyniki, notatki, płatności). Wyjątek: edycja ustawień/statusu wydarzenia (żeby móc je od-archiwizować) | `domain/guards.ts` |
+| D9 | Głos tuż po zamknięciu | Brak blokady między sprawdzeniem okna a zapisem — głos może wejść w ułamku sekundy po zamknięciu. Akceptowalne przy tej skali | `domain/voting.ts` |
+| D10 | Limit rejestracji 5/h na IP | Zgodnie ze specyfikacją — **uwaga:** na zlocie wiele osób może dzielić jedno IP (Wi-Fi ośrodka / NAT operatora). Rozważ podniesienie limitu | `server/rate-limit.ts` |

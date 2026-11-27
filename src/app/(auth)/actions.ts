@@ -15,7 +15,7 @@ import {
   startSession,
 } from "@/server/auth/current";
 import { SESSION_COOKIE, deleteSessionByToken } from "@/server/auth/sessions";
-import { checkRateLimit, hitRateLimit, RULES } from "@/server/rate-limit";
+import { consumeRateLimit, refundRateLimit, RULES } from "@/server/rate-limit";
 import { DomainError } from "@/domain/errors";
 import { toActionError, formBool, formStr, type ActionResult } from "@/server/action";
 import { safeNext } from "@/lib/safe-next";
@@ -25,8 +25,6 @@ export async function registerAction(_prev: ActionResult | null, fd: FormData): 
   try {
     const ip = await getClientIp();
     const rule = RULES.registerIp(ip);
-    const st = await checkRateLimit(db, rule);
-    if (st.blocked) throw new DomainError("RateLimited", { retryAfterSec: st.retryAfterSec });
     const input = registerSchema.parse({
       email: formStr(fd, "email"),
       nickname: formStr(fd, "nickname"),
@@ -37,8 +35,16 @@ export async function registerAction(_prev: ActionResult | null, fd: FormData): 
       lastName: formStr(fd, "lastName"),
       phone: formStr(fd, "phone"),
     });
-    const user = await registerUser(db, input);
-    await hitRateLimit(db, rule);
+    // limit liczony atomowo przed utworzeniem konta; nieudana rejestracja zwraca punkt
+    const st = await consumeRateLimit(db, rule);
+    if (st.blocked) throw new DomainError("RateLimited", { retryAfterSec: st.retryAfterSec });
+    let user;
+    try {
+      user = await registerUser(db, input);
+    } catch (e) {
+      await refundRateLimit(db, rule.key);
+      throw e;
+    }
     await startSession(user.id, false);
     next = safeNext(fd.get("next"));
   } catch (e) {

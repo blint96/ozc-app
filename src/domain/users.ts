@@ -9,7 +9,7 @@ import {
   verifyPassword,
 } from "@/server/auth/password";
 import { FORBIDDEN_NICKNAMES, normalizeEmail, type RegisterInput } from "@/lib/validation";
-import { checkRateLimit, hitRateLimit, resetRateLimit, RULES } from "@/server/rate-limit";
+import { consumeRateLimit, refundRateLimit, resetRateLimit, RULES } from "@/server/rate-limit";
 import { deleteOtherSessions } from "@/server/auth/sessions";
 
 function assertNicknameAllowed(nickname: string) {
@@ -82,19 +82,19 @@ export async function authenticate(
   const email = normalizeEmail(emailRaw);
   const acct = RULES.loginAccount(email);
   const ipRule = RULES.loginIp(ip);
-  for (const rule of [acct, ipRule]) {
-    const st = await checkRateLimit(db, rule, now);
-    if (st.blocked) throw new DomainError("RateLimited", { retryAfterSec: st.retryAfterSec });
+  // Każda próba jest zliczana atomowo PRZED weryfikacją hasła (równoległe żądania nie omijają limitu);
+  // udane logowanie zwraca „zużyte” punkty.
+  const stAcct = await consumeRateLimit(db, acct, now);
+  const stIp = await consumeRateLimit(db, ipRule, now);
+  if (stAcct.blocked || stIp.blocked) {
+    throw new DomainError("RateLimited", { retryAfterSec: Math.max(stAcct.retryAfterSec, stIp.retryAfterSec) });
   }
   const user = await db.user.findUnique({ where: { email } });
   const ok = user && !user.deletedAt ? await verifyPassword(user.passwordHash, password) : false;
   if (!user || user.deletedAt) await burnPasswordCheck(password);
-  if (!ok || !user) {
-    await hitRateLimit(db, acct, now);
-    await hitRateLimit(db, ipRule, now);
-    throw new DomainError("InvalidCredentials");
-  }
+  if (!ok || !user) throw new DomainError("InvalidCredentials");
   await resetRateLimit(db, acct.key);
+  await refundRateLimit(db, ipRule.key);
   return user;
 }
 

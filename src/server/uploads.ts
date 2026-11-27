@@ -11,6 +11,7 @@ import { env } from "./env";
  * walidacja zawartości (magic bytes, nie rozszerzenie) → sharp (rotate wg EXIF, usunięcie metadanych,
  * resize, WebP) → zapis jako {scope}/{sha256}.webp (nazwa z hashem → cache immutable).
  */
+const MAX_PIXELS = 100_000_000;
 const RASTER_MIME = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif", "image/gif"]);
 
 export interface StoredImage {
@@ -33,6 +34,9 @@ async function decodeInput(buf: Buffer, allowSvg: boolean): Promise<Buffer> {
   }
   if (!RASTER_MIME.has(ft.mime)) throw new DomainError("InvalidImage");
   if (ft.mime === "image/heic" || ft.mime === "image/heif") {
+    // limit pikseli PRZED dekodowaniem (heic-convert nie ma własnego limitu pamięci)
+    const meta = await sharp(buf).metadata().catch(() => null);
+    if (!meta?.width || !meta.height || meta.width * meta.height > MAX_PIXELS) throw new DomainError("InvalidImage");
     // Prekompilowany libvips w sharp nie dekoduje HEVC — fallback na heic-convert (WASM).
     try {
       await sharp(buf).metadata().then((m) => {
@@ -73,7 +77,7 @@ export async function storeImage(
   const decoded = await decodeInput(input, !!opts.allowSvg);
   let out: { data: Buffer; info: OutputInfo };
   try {
-    out = await sharp(decoded, { limitInputPixels: 300_000_000, density: opts.allowSvg ? 150 : undefined })
+    out = await sharp(decoded, { limitInputPixels: MAX_PIXELS, density: opts.allowSvg ? 150 : undefined })
       .rotate() // orientacja wg EXIF, potem metadane są odrzucane (sharp domyślnie ich nie kopiuje)
       .resize({ width: opts.maxDim, height: opts.maxDim, fit: "inside", withoutEnlargement: true })
       .webp({ quality: opts.quality ?? 82 })

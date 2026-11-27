@@ -36,6 +36,22 @@ export async function hitRateLimit(db: Db, rule: RateLimitRule, now = new Date()
   return rows[0]?.count ?? 1;
 }
 
+/**
+ * Atomowo: najpierw zlicz próbę, potem zdecyduj (brak wyścigu check-then-act przy równoległych żądaniach).
+ * Zwraca stan blokady po zliczeniu.
+ */
+export async function consumeRateLimit(db: Db, rule: RateLimitRule, now = new Date()): Promise<RateLimitState> {
+  const count = await hitRateLimit(db, rule, now);
+  if (count <= rule.limit) return { blocked: false, retryAfterSec: 0 };
+  const st = await checkRateLimit(db, rule, now);
+  return { blocked: true, retryAfterSec: st.retryAfterSec || Math.ceil(rule.windowMs / 1000) };
+}
+
+/** Cofa jedno zliczenie (np. udane logowanie nie powinno zużywać limitu IP). */
+export async function refundRateLimit(db: Db, key: string): Promise<void> {
+  await db.$executeRaw`UPDATE "RateLimit" SET "count" = GREATEST("count" - 1, 0) WHERE "key" = ${key}`;
+}
+
 export async function resetRateLimit(db: Db, key: string): Promise<void> {
   await db.rateLimit.deleteMany({ where: { key } });
 }

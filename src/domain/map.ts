@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 import type { Db } from "@/server/db";
 import { DomainError } from "./errors";
+import { assertEventWritable } from "./guards";
 import type { HouseInput, PoiInput } from "@/lib/validation";
 
 export type Point = [number, number];
@@ -25,6 +26,7 @@ export async function saveMapShapes(
   }
 
   return db.$transaction(async (tx) => {
+    await assertEventWritable(tx, eventId);
     const map = await tx.siteMap.findUnique({ where: { eventId } });
     if (!map) throw new DomainError("NoMap");
 

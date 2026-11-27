@@ -22,7 +22,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ slug: 
       </div>
     );
   }
-  const results = await getResults(db, event.id);
+  const results = await getResults(db, event.id, { visibleOnly: true });
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6">
       <h1 className="text-2xl font-bold">Wyniki głosowania</h1>

@@ -223,6 +223,9 @@ export async function setPayment(
 /** REQ-RES-008: notatka admina. */
 export async function setAdminNote(db: PrismaClient, input: { reservationId: string; note: string | null }, ctx: AuditContext) {
   return db.$transaction(async (tx) => {
+    const cur = await tx.reservation.findUnique({ where: { id: input.reservationId }, include: { event: true } });
+    if (!cur) throw new DomainError("NotFound");
+    assertNotArchived(cur.event);
     const r = await tx.reservation.update({ where: { id: input.reservationId }, data: { adminNote: input.note || null } });
     await audit(tx, ctx, "reservation.note", "Reservation", r.id, { note: input.note });
     return r;

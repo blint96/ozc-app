@@ -7,6 +7,7 @@ import { getClientIp, requireAdmin } from "@/server/auth/current";
 import { categoryFormSchema } from "@/lib/validation";
 import { deleteCategory } from "@/domain/voting";
 import { DomainError } from "@/domain/errors";
+import { assertEventWritable } from "@/domain/guards";
 import { formBool, formStr, toActionError, type ActionResult } from "@/server/action";
 
 function parse(fd: FormData) {
@@ -30,6 +31,7 @@ export async function saveCategoryAction(_p: ActionResult | null, fd: FormData):
     const eventId = formStr(fd, "eventId");
     const id = formStr(fd, "id");
     const data = parse(fd);
+    await assertEventWritable(db, eventId);
     try {
       if (id) await db.votingCategory.update({ where: { id, eventId }, data: { ...data, description: data.description ?? null, icon: data.icon ?? null } });
       else await db.votingCategory.create({ data: { ...data, eventId } });

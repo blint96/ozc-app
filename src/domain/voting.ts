@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import type { Db } from "@/server/db";
 import { DomainError } from "./errors";
+import { assertEventWritable } from "./guards";
 import { isVotingOpen } from "./events";
 import { audit, type AuditContext } from "@/server/audit";
 
@@ -53,7 +54,11 @@ export interface CategoryResult {
 }
 
 /** REQ-VOTE-006, REQ-VOTE-008: ranking aut w kategoriach, liczba głosujących, remisy oznaczone. */
-export async function getResults(db: Db, eventId: string): Promise<{ voters: number; categories: CategoryResult[] }> {
+export async function getResults(
+  db: Db,
+  eventId: string,
+  opts: { visibleOnly?: boolean } = {},
+): Promise<{ voters: number; categories: CategoryResult[] }> {
   const [categories, counts, voters] = await Promise.all([
     db.votingCategory.findMany({ where: { eventId }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     db.vote.groupBy({ by: ["categoryId", "carId"], where: { category: { eventId } }, _count: { _all: true } }),
@@ -61,13 +66,16 @@ export async function getResults(db: Db, eventId: string): Promise<{ voters: num
       SELECT COUNT(DISTINCT COALESCE(v."userId", v.id)) AS n FROM "Vote" v
       JOIN "VotingCategory" c ON c.id = v."categoryId" WHERE c."eventId" = ${eventId}`,
   ]);
-  const cars = await db.car.findMany({ where: { eventId }, select: { id: true, name: true, startNumber: true } });
+  const cars = await db.car.findMany({
+    where: { eventId, ...(opts.visibleOnly ? { visible: true } : {}) },
+    select: { id: true, name: true, startNumber: true },
+  });
   const carById = new Map(cars.map((c) => [c.id, c]));
   return {
     voters: Number(voters[0]?.n ?? 0),
     categories: categories.map((cat) => {
       const rows = counts
-        .filter((c) => c.categoryId === cat.id)
+        .filter((c) => c.categoryId === cat.id && carById.has(c.carId))
         .map((c) => ({ carId: c.carId, votes: c._count._all }))
         .sort((a, b) => b.votes - a.votes || (carById.get(a.carId)?.name ?? "").localeCompare(carById.get(b.carId)?.name ?? "", "pl"));
       const ranking: RankedCar[] = [];
@@ -99,6 +107,7 @@ export async function setVotingOpen(db: PrismaClient, eventId: string, open: boo
 }
 
 export async function setResultsPublished(db: PrismaClient, eventId: string, published: boolean, ctx: AuditContext) {
+  await assertEventWritable(db, eventId);
   const updated = await db.event.update({ where: { id: eventId }, data: { resultsPublished: published } });
   await audit(db, ctx, published ? "results.publish" : "results.unpublish", "Event", eventId);
   return updated;
@@ -109,6 +118,7 @@ export async function setResultsPublished(db: PrismaClient, eventId: string, pub
 export async function deleteCategory(db: PrismaClient, categoryId: string, confirmed: boolean, ctx: AuditContext) {
   const cat = await db.votingCategory.findUnique({ where: { id: categoryId }, include: { _count: { select: { votes: true } } } });
   if (!cat) throw new DomainError("NotFound");
+  await assertEventWritable(db, cat.eventId);
   if (cat._count.votes > 0 && !confirmed) throw new DomainError("CategoryHasVotes", { votes: cat._count.votes });
   await db.votingCategory.delete({ where: { id: categoryId } });
   await audit(db, ctx, "category.delete", "VotingCategory", categoryId, { name: cat.name, votes: cat._count.votes });

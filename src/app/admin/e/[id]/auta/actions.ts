@@ -10,6 +10,7 @@ import { carFormSchema } from "@/lib/validation";
 import { fileToBuffer, storeCarPhoto } from "@/server/uploads";
 import { formBool, formStr, toActionError, type ActionResult } from "@/server/action";
 import { DomainError } from "@/domain/errors";
+import { assertEventWritable } from "@/domain/guards";
 
 async function parseCar(fd: FormData): Promise<CarData> {
   const raw = carFormSchema.parse({
@@ -135,7 +136,9 @@ export async function deleteCarPhotoAction(carId: string, photoId: string): Prom
 export async function toggleCarVisibleAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     await requireAdmin();
-    const car = await db.car.update({ where: { id: formStr(fd, "carId") }, data: { visible: formStr(fd, "visible") === "1" } });
+    const cur = await db.car.findUniqueOrThrow({ where: { id: formStr(fd, "carId") } });
+    await assertEventWritable(db, cur.eventId);
+    const car = await db.car.update({ where: { id: cur.id }, data: { visible: formStr(fd, "visible") === "1" } });
     refresh(car.eventId);
     return { ok: true };
   } catch (e) {

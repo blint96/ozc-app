@@ -1,5 +1,12 @@
 import type { PrismaClient } from "@prisma/client";
 import { DomainError } from "./errors";
+import { assertEventWritable } from "./guards";
+
+async function assertCarWritable(db: PrismaClient, carId: string) {
+  const car = await db.car.findUnique({ where: { id: carId }, select: { eventId: true } });
+  if (!car) throw new DomainError("NotFound");
+  await assertEventWritable(db, car.eventId);
+}
 import { audit, type AuditContext } from "@/server/audit";
 
 export const MAX_CAR_PHOTOS = 10;
@@ -16,6 +23,7 @@ export interface CarData {
 
 /** REQ-CAR-001, REQ-CAR-007 */
 export async function createCar(db: PrismaClient, eventId: string, data: CarData) {
+  await assertEventWritable(db, eventId);
   const last = await db.car.aggregate({ where: { eventId }, _max: { sortOrder: true } });
   return db.car.create({
     data: {
@@ -33,6 +41,7 @@ export async function createCar(db: PrismaClient, eventId: string, data: CarData
 }
 
 export async function updateCar(db: PrismaClient, carId: string, data: CarData) {
+  await assertCarWritable(db, carId);
   return db.car.update({
     where: { id: carId },
     data: {
@@ -52,6 +61,7 @@ export async function deleteCar(db: PrismaClient, carId: string, confirmed: bool
   return db.$transaction(async (tx) => {
     const car = await tx.car.findUnique({ where: { id: carId }, include: { _count: { select: { votes: true } } } });
     if (!car) throw new DomainError("NotFound");
+    await assertEventWritable(tx, car.eventId);
     if (car._count.votes > 0 && !confirmed) throw new DomainError("CarHasVotes", { votes: car._count.votes });
     if (car._count.votes > 0) {
       const votes = await tx.vote.findMany({ where: { carId }, select: { id: true, categoryId: true, userId: true } });
@@ -70,6 +80,7 @@ export async function addCarPhoto(
   carId: string,
   photo: { fullPath: string; thumbPath: string; width: number; height: number },
 ) {
+  await assertCarWritable(db, carId);
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Car" WHERE id = ${carId} FOR UPDATE`;
     const existing = await tx.carPhoto.findMany({ where: { carId }, select: { sortOrder: true, isMain: true } });
@@ -87,6 +98,7 @@ export async function addCarPhoto(
 
 /** REQ-CAR-002: zmiana kolejności. */
 export async function reorderCarPhotos(db: PrismaClient, carId: string, orderedIds: string[]) {
+  await assertCarWritable(db, carId);
   const photos = await db.carPhoto.findMany({ where: { carId }, select: { id: true } });
   const known = new Set(photos.map((p) => p.id));
   if (orderedIds.length !== known.size || orderedIds.some((id) => !known.has(id))) throw new DomainError("ValidationFailed");
@@ -95,6 +107,7 @@ export async function reorderCarPhotos(db: PrismaClient, carId: string, orderedI
 
 /** REQ-CAR-002: wybór zdjęcia głównego. */
 export async function setMainCarPhoto(db: PrismaClient, carId: string, photoId: string) {
+  await assertCarWritable(db, carId);
   await db.$transaction([
     db.carPhoto.updateMany({ where: { carId }, data: { isMain: false } }),
     db.carPhoto.update({ where: { id: photoId, carId }, data: { isMain: true } }),
@@ -102,6 +115,7 @@ export async function setMainCarPhoto(db: PrismaClient, carId: string, photoId: 
 }
 
 export async function deleteCarPhoto(db: PrismaClient, carId: string, photoId: string) {
+  await assertCarWritable(db, carId);
   await db.$transaction(async (tx) => {
     const p = await tx.carPhoto.delete({ where: { id: photoId, carId } });
     if (p.isMain) {
