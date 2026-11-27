@@ -1,0 +1,18 @@
+# REQ-OPS-031: Cloudflare → Traefik (k3s) → ozc-app. TLS na brzegu Cloudflare.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ozc
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: czegokolwiek.pl
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: ozc-app
+                port:
+                  number: 80

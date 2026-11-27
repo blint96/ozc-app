@@ -12,7 +12,7 @@
 | Q9 | Logowanie? | **E-mail (login) + hasło + nick**, bez potwierdzania e-maila. Reset hasła przez admina. | 01, 07, 08, constitution, data-model |
 | Q7 | Czy uczestnicy widzą, kto jest w danym domku? | **Tak — po nicku** (zalogowani). Gość widzi tylko obłożenie. | 03, 04 |
 | Q13 | Imię i nazwisko wymagane? | **Opcjonalne.** Wymagane tylko e-mail, nick, hasło. | 01, 04 |
-| Q12 | Domena / VPS? | **Odłożone.** Na razie praca lokalna; wdrożenie na VPS w osobnym etapie (M-VPS). | 08, tasks |
+| Q12 | Domena / VPS? | **`czegokolwiek.pl`** (DNS i TLS przez Cloudflare) na istniejącym serwerze z k3s (`cli.cykfood.com`), namespace `ozc`. Decyzja właściciela 2026-11-27. | 08, tasks, constitution |
 
 ## Otwarte
 

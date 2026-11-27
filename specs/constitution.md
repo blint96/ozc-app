@@ -19,7 +19,7 @@ z krótkim szczytem ruchu w momencie otwarcia zapisów.
 | Obrazy | `sharp` → WebP, pliki na wolumenie dysku | Bez zależności od S3 |
 | Mapa | Obraz planu ośrodka + nakładka SVG (wielokąty) | Bez map geo — ośrodek to mały, własny plan |
 | Testy | Vitest (unit/integracyjne), Playwright (E2E) | |
-| Wdrożenie | Docker Compose: `app` + `db` + `caddy` | Auto-HTTPS (Let's Encrypt), jedna komenda |
+| Wdrożenie | Produkcja: k3s (Traefik) za Cloudflare, manifesty Kustomize w `deploy/k8s/`. Lokalnie/alternatywnie: Docker Compose `app` + `db` + `caddy` | Serwer docelowy ma już k3s z Traefikiem na 80/443 (patrz Rejestr decyzji) |
 
 Zmiana stacku wymaga wpisu w „Rejestrze decyzji” poniżej.
 
@@ -55,3 +55,4 @@ Zmiana stacku wymaga wpisu w „Rejestrze decyzji” poniżej.
 | 2026-11-27 | HEIC: dekodowanie przez `heic-convert` (WASM), gdy libvips w `sharp` nie obsługuje HEVC | Prekompilowany `sharp` wspiera tylko AVIF w kontenerze HEIF |
 | 2026-11-27 | Usunięto `Event.cancellationDeadline`; anulowanie/zmiana domku do `reservationClosesAt`; dodano ręczną blokadę `reservationsLocked` (REQ-RES-013) | Decyzja właściciela — zbędne pole, prostsza konfiguracja |
 | 2026-11-27 | Porty usług dev konfigurowalne w `.env` (`OZC_DB_PORT` itd.) | Na maszynie dewelopera 5432/8025 mogą być zajęte |
+| 2026-11-27 | Produkcja na istniejącym k3s (serwer `cli.cykfood.com`) w namespace `ozc`, domena `czegokolwiek.pl` za Cloudflare (TLS na brzegu CF); Caddy jako sidecar w podzie aplikacji (bez TLS); obraz budowany lokalnie i importowany do containerd przez SSH; sekrety tylko na serwerze | Porty 80/443 zajmuje Traefik k3s obsługujący inną aplikację — Compose z Caddy na 80/443 niemożliwy; sidecar zachowuje nagłówki/limity/serwowanie uploadów z `Caddyfile` (Q12) |

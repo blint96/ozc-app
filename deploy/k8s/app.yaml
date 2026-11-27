@@ -1,0 +1,96 @@
+# REQ-OPS-032: pod = app (Next.js standalone) + sidecar Caddy (:8080, bez TLS — TLS kończy Cloudflare).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ozc-uploads
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ozc-app
+spec:
+  type: ClusterIP
+  selector: { app: ozc-app }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ozc-app
+spec:
+  replicas: 1
+  # REQ-OPS-034: wolumen RWO + migracje przy starcie → bez nakładania się dwóch wersji
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: { app: ozc-app }
+  template:
+    metadata:
+      labels: { app: ozc-app }
+    spec:
+      securityContext:
+        fsGroup: 1001
+      # migracje w entrypoincie wymagają działającej bazy — bez tego pierwsze starty kończą się restartem
+      initContainers:
+        - name: wait-for-db
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h ozc-db -p 5432; do sleep 2; done"]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }
+      containers:
+        - name: app
+          image: ozc-app
+          imagePullPolicy: IfNotPresent # obraz importowany do containerd przez deploy-k3s.sh
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef: { name: ozc-config }
+            - secretRef: { name: ozc-secrets }
+          volumeMounts:
+            - name: uploads
+              mountPath: /data/uploads
+          startupProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            periodSeconds: 5
+            failureThreshold: 36 # do 3 min na migracje
+          readinessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /api/health, port: 3000 }
+            periodSeconds: 20
+            failureThreshold: 5
+          resources:
+            requests: { cpu: 200m, memory: 384Mi }
+            limits: { memory: 1536Mi } # sharp/heic-convert przy uploadzie zdjęć
+        - name: caddy
+          image: caddy:2-alpine
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: caddyfile
+              mountPath: /etc/caddy
+            - name: uploads
+              mountPath: /srv/uploads
+              readOnly: true
+          readinessProbe:
+            httpGet: { path: /api/health, port: 8080 }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 256Mi }
+      volumes:
+        - name: uploads
+          persistentVolumeClaim: { claimName: ozc-uploads }
+        - name: caddyfile
+          configMap: { name: ozc-caddy }

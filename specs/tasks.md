@@ -75,10 +75,12 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 |---|---|---|
 | [x] TV.1 | `Dockerfile` (standalone, multi-stage), `docker-compose.yml` (app, db, caddy), `Caddyfile`, `migrate deploy` w entrypoincie | OPS-001…004, OPS-007 |
 | [x] TV.2 | Lokalny test pełnego stosu pod `http://localhost` | OPS-025 |
-| [ ] TV.3 | Wdrożenie na VPS wg `docs/deploy.md` (HTTPS), ufw — *czeka na domenę i serwer (Q12); instrukcja gotowa* | OPS-008, AC-OPS-001, AC-OPS-003 |
+| [ ] TV.3 | ~~Wdrożenie na VPS przez Compose~~ — *zastąpione przez TV.7–TV.8 (k3s, Q12)* | OPS-008, AC-OPS-001, AC-OPS-003 |
 | [~] TV.4 | Backup/restore + test odtworzenia na czystym serwerze — *skrypty gotowe, test odtworzenia na pustych wolumenach przeszedł lokalnie; powtórzyć na VPS* | OPS-005, AC-OPS-002 |
 | [~] TV.5 | Test obciążeniowy k6 (otwarcie zapisów) — *lokalnie p95 = 45 ms, 0 błędów; powtórzyć na VPS 2 vCPU* | AC-OPS-004 |
 | [x] TV.6 | CI: lint, typecheck, testy, build i push obrazu | OPS-009 |
+| [x] TV.7 | Manifesty k3s (`deploy/k8s/`), sidecar Caddy, Ingress `czegokolwiek.pl`, CronJob backupu, `scripts/deploy-k3s.sh`, `restore-k3s.sh`, `docs/deploy.md` | OPS-030…038 |
+| [~] TV.8 | Pierwsze wdrożenie na k3s + weryfikacja — *2026-11-27: health, nagłówki, CF-Connecting-IP, backup, redeploy z zachowaniem danych OK; do zrobienia: test restartu całego serwera (AC-OPS-031), restore na k3s, k6* | AC-OPS-030…032 |
 
 **Kolejność:** M-VPS można robić równolegle z M4–M5; musi być gotowe **przed otwarciem zapisów**.
 

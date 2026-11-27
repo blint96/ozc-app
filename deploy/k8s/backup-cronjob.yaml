@@ -1,0 +1,59 @@
+# REQ-OPS-037: codzienny backup bazy + uploadów do /var/backups/ozc na hoście, rotacja 14 dni.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ozc-backup
+spec:
+  schedule: "30 3 * * *"
+  timeZone: Europe/Warsaw
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: postgres:16-alpine
+              env:
+                - name: PGHOST
+                  value: ozc-db
+                - name: PGUSER
+                  valueFrom: { secretKeyRef: { name: ozc-secrets, key: POSTGRES_USER } }
+                - name: PGDATABASE
+                  valueFrom: { secretKeyRef: { name: ozc-secrets, key: POSTGRES_DB } }
+                - name: PGPASSWORD
+                  valueFrom: { secretKeyRef: { name: ozc-secrets, key: POSTGRES_PASSWORD } }
+                - name: KEEP_DAYS
+                  value: "14"
+              command:
+                - sh
+                - -euc
+                - |
+                  STAMP=$(date +%Y-%m-%d_%H%M%S)
+                  echo "backup start $STAMP"
+                  pg_dump -Fc --no-owner > /backups/db-$STAMP.dump.part
+                  [ -s /backups/db-$STAMP.dump.part ] || { echo "BŁĄD: pusty dump"; exit 1; }
+                  mv /backups/db-$STAMP.dump.part /backups/db-$STAMP.dump
+                  tar -C /data -czf /backups/uploads-$STAMP.tar.gz uploads
+                  find /backups -maxdepth 1 -type f \( -name 'db-*.dump' -o -name 'uploads-*.tar.gz' \) -mtime +"$KEEP_DAYS" -delete
+                  ls -lh /backups | tail -n 6
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+                - name: uploads
+                  mountPath: /data/uploads
+                  readOnly: true
+              resources:
+                requests: { cpu: 50m, memory: 64Mi }
+                limits: { memory: 512Mi }
+          volumes:
+            - name: backups
+              hostPath:
+                path: /var/backups/ozc
+                type: DirectoryOrCreate
+            - name: uploads
+              persistentVolumeClaim: { claimName: ozc-uploads }

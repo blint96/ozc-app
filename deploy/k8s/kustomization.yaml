@@ -1,0 +1,24 @@
+# REQ-OPS-030: produkcja na k3s (namespace ozc). Wdrożenie: scripts/deploy-k3s.sh
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ozc
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - app.yaml
+  - ingress.yaml
+  - backup-cronjob.yaml
+configMapGenerator:
+  - name: ozc-config
+    literals:
+      - APP_URL=https://czegokolwiek.pl
+      - MAX_UPLOAD_MB=15
+      - NODE_ENV=production
+      - UPLOAD_DIR=/data/uploads
+  - name: ozc-caddy
+    files:
+      - Caddyfile
+# Secret `ozc-secrets` NIE jest tutaj — tworzy go deploy-k3s.sh z ~/ozc-app/secrets.env na serwerze (REQ-OPS-035).
+images:
+  - name: ozc-app
+    newTag: latest # nadpisywane przez deploy-k3s.sh (sha commita)

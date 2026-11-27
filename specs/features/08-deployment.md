@@ -1,10 +1,11 @@
 # 08 — Środowisko lokalne, wdrożenie na VPS, operacje
 
-**Status:** In progress (lokalnie zrealizowane; VPS — po decyzji Q12) · **Obszar:** `OPS`
+**Status:** In progress (lokalnie zrealizowane; produkcja na k3s — REQ-OPS-030+, Q12 rozstrzygnięte) · **Obszar:** `OPS`
 
-> **Etap obecny: praca lokalna.** Domena i VPS odłożone (open-questions Q12). Wymagania
-> lokalne (REQ-OPS-020+) są MUST teraz; wymagania VPS realizujemy w etapie M-VPS, ale architektura
-> od początku jest pod nie przygotowana (Docker, env, wolumeny).
+> **Produkcja:** istniejący serwer z k3s, domena `czegokolwiek.pl` za Cloudflare (Q12). Wymagania
+> REQ-OPS-030+ opisują wariant k3s i mają pierwszeństwo przed REQ-OPS-001/004/005/008 tam, gdzie
+> te zakładają Docker Compose; stos Compose (`docker-compose.yml`) zostaje do testów lokalnych (REQ-OPS-025)
+> i jako wariant dla czystego VPS.
 
 ## Wymagania — środowisko lokalne
 
@@ -32,6 +33,29 @@
 | REQ-OPS-009 | SHOULD | CI (GitHub Actions): lint, typecheck, testy, build obrazu i push do GHCR; deploy = `docker compose pull && up -d` (skrypt lub ręcznie przez SSH). |
 | REQ-OPS-010 | SHOULD | Logi aplikacji w formacie JSON na stdout; rotacja logów Dockera skonfigurowana. |
 | REQ-OPS-012 | COULD | Monitoring uptime (np. Uptime Kuma / zewnętrzny ping `/api/health`). |
+
+## Wymagania — produkcja na k3s (czegokolwiek.pl)
+
+| ID | Prio | Wymaganie |
+|---|---|---|
+| REQ-OPS-030 | MUST | Aplikacja działa na istniejącym k3s w osobnym namespace `ozc`, bez zmian w zasobach innych namespace'ów i w konfiguracji Traefika. Manifesty (Kustomize) w `deploy/k8s/`, bez sekretów. |
+| REQ-OPS-031 | MUST | Ruch: Cloudflare (TLS na brzegu, tryb Full/Automatic) → Traefik (Ingress dla hosta `czegokolwiek.pl`) → Service `ozc-app` → pod. |
+| REQ-OPS-032 | MUST | Pod aplikacji = kontener `app` (ten sam obraz co w Compose) + sidecar Caddy na porcie 8080 bez TLS, z konfiguracją równoważną `Caddyfile` (nagłówki bezpieczeństwa, limit 80 MB, `/uploads` z wolumenu z cache immutable — REQ-OPS-007). |
+| REQ-OPS-033 | MUST | Adres klienta dla rate-limitu = nagłówek `CF-Connecting-IP` (Caddy przekazuje go jako `X-Forwarded-For`); bez tego wszyscy użytkownicy dzieliliby jeden limit. |
+| REQ-OPS-034 | MUST | Postgres 16 jako StatefulSet (1 replika) z PVC `local-path`; Service tylko wewnątrz klastra (ClusterIP — odpowiednik REQ-OPS-008). Uploady na osobnym PVC. Deployment aplikacji: 1 replika, strategia `Recreate` (wolumen RWO). |
+| REQ-OPS-035 | MUST | Sekrety (`POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_*`, `SMTP_*`) wyłącznie w pliku `~/ozc-app/secrets.env` (chmod 600) na serwerze, z którego powstaje Secret `ozc-secrets`; w repo tylko szablon. |
+| REQ-OPS-036 | MUST | Wdrożenie jedną komendą z komputera dewelopera: `scripts/deploy-k3s.sh` — build obrazu (tag = sha commita), import do containerd k3s przez SSH, `kubectl apply -k`, oczekiwanie na rollout i sprawdzenie `/api/health`. |
+| REQ-OPS-037 | MUST | Backup: CronJob codziennie 3:30 (czas serwera) — `pg_dump -Fc` + archiwum uploadów do `/var/backups/ozc` na hoście, rotacja 14 dni. Odtworzenie: `deploy/k8s/restore-k3s.sh` uruchamiany na serwerze. |
+| REQ-OPS-038 | SHOULD | Limity zasobów podów (requests/limits), żeby aplikacja nie zagłodziła innych usług na serwerze. |
+
+**Znane ograniczenie (REQ-OPS-033):** origin jest osiągalny także z pominięciem Cloudflare (Traefik na publicznym IP,
+`externalTrafficPolicy: Cluster` ukrywa źródłowy adres), więc nagłówek `CF-Connecting-IP` da się podrobić, omijając CF.
+Daje to najwyżej obejście rate-limitu (tak jak rotacja adresów IP). Pełne domknięcie (allowlista adresów Cloudflare)
+wymagałoby zmian w Traefiku współdzielonym z inną aplikacją — poza zakresem.
+
+- **AC-OPS-030** — *Given* serwer z k3s i plik `secrets.env`, *When* deweloper uruchomi `scripts/deploy-k3s.sh`, *Then* `https://czegokolwiek.pl/api/health` zwraca `{"ok":true,"db":true}`, a aplikacje w innych namespace'ach działają bez zmian.
+- **AC-OPS-031** — *Given* restart serwera, *When* k3s wstanie, *Then* pody `ozc` startują automatycznie z zachowanymi danymi (PVC).
+- **AC-OPS-032** — *Given* żądanie przez Cloudflare, *When* aplikacja odczyta adres klienta, *Then* jest to publiczny adres użytkownika (`CF-Connecting-IP`), a nie adres z sieci klastra.
 
 ## Kryteria akceptacji
 
