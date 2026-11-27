@@ -1,0 +1,50 @@
+# Proces Spec-Driven Development
+
+## Warstwy dokumentacji
+
+```
+constitution.md      ← zasady nadrzędne (rzadko się zmieniają)
+      │
+product.md           ← CO i DLACZEGO: wizja, role, zakres
+      │
+features/*.md        ← CO dokładnie: user stories + kryteria akceptacji (testowalne)
+      │
+design/*.md          ← JAK: architektura, model danych, trasy, decyzje techniczne
+      │
+tasks.md             ← KIEDY i W JAKIEJ KOLEJNOŚCI: małe zadania z odnośnikami do REQ
+      │
+kod + testy          ← implementacja, testy nazwane ID wymagań
+```
+
+## Cykl pracy nad funkcją
+
+1. **Specify** — napisz/zmień `features/NN-nazwa.md` (status `Draft`).
+2. **Clarify** — wypisz wątpliwości do `open-questions.md`, rozstrzygnij je, zaktualizuj spec.
+3. **Plan** — uzupełnij `design/` (model danych, trasy, przypadki brzegowe). Status speca → `Approved`.
+4. **Tasks** — rozbij na zadania w `tasks.md` (każde ≤ ~0,5 dnia, z listą REQ).
+5. **Implement** — kod + testy; test akceptacyjny na każde kryterium `AC`.
+6. **Verify** — wszystkie AC zielone → status speca `Done`.
+
+## Konwencje
+
+- **ID wymagań:** `REQ-<OBSZAR>-<NNN>`, np. `REQ-RES-004`.
+  Obszary: `AUTH`, `EVT`, `MAP`, `RES`, `CAR`, `VOTE`, `ADM`, `OPS`.
+- **Kryteria akceptacji:** format *Given / When / Then*, ID `AC-<OBSZAR>-<NNN>`.
+- **Priorytety (MoSCoW):** `MUST` (MVP), `SHOULD` (przed pierwszym zlotem), `COULD` (później).
+- **Statusy speca:** `Draft` → `Approved` → `In progress` → `Done`.
+
+## Indeks specyfikacji
+
+| Plik | Obszar | Status |
+|---|---|---|
+| [features/01-auth.md](features/01-auth.md) | Konta, logowanie, role | Draft |
+| [features/02-events.md](features/02-events.md) | Wydarzenia (wiele edycji) | Draft |
+| [features/03-map-houses.md](features/03-map-houses.md) | Mapa ośrodka i domki | Draft |
+| [features/04-reservations.md](features/04-reservations.md) | Rezerwacja miejsc | Draft |
+| [features/05-cars.md](features/05-cars.md) | Samochody (zdjęcia, nazwy) | Draft |
+| [features/06-voting.md](features/06-voting.md) | Kategorie i głosowanie | Draft |
+| [features/07-notifications.md](features/07-notifications.md) | E-maile systemowe | Draft |
+| [features/08-deployment.md](features/08-deployment.md) | Wdrożenie na VPS, backup | Draft |
+| [design/architecture.md](design/architecture.md) | Architektura | Draft |
+| [design/data-model.md](design/data-model.md) | Model danych | Draft |
+| [design/routes.md](design/routes.md) | Strony, akcje, API | Draft |

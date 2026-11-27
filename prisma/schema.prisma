@@ -1,0 +1,248 @@
+// Schemat zgodny z specs/design/data-model.md
+// Indeksy częściowe / funkcyjne dopisane ręcznie w migracji SQL (patrz migrations/*_init/migration.sql).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PARTICIPANT
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ReservationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+}
+
+model User {
+  id                 String        @id @default(cuid())
+  email              String        @unique // znormalizowany: trim + lowercase
+  nickname           String // unikalny case-insensitive: indeks user_nickname_ci
+  passwordHash       String
+  mustChangePassword Boolean       @default(false)
+  role               Role          @default(PARTICIPANT)
+  firstName          String?
+  lastName           String?
+  phone              String?
+  termsAcceptedAt    DateTime?
+  deletedAt          DateTime?
+  createdAt          DateTime      @default(now())
+  sessions           Session[]
+  reservations       Reservation[]
+  votes              Vote[]
+  ownedCars          Car[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Event {
+  id                   String           @id @default(cuid())
+  slug                 String           @unique
+  name                 String
+  description          String?
+  location             String?
+  coverImage           String?
+  startsAt             DateTime
+  endsAt               DateTime
+  status               EventStatus      @default(DRAFT)
+  reservationOpensAt   DateTime?
+  reservationClosesAt  DateTime?
+  cancellationDeadline DateTime?
+  votingOpensAt        DateTime?
+  votingClosesAt       DateTime?
+  votingManualOpen     Boolean          @default(false)
+  resultsPublished     Boolean          @default(false)
+  terms                String? // regulamin wydarzenia (akceptowany przy rezerwacji)
+  createdAt            DateTime         @default(now())
+  map                  SiteMap?
+  houses               House[]
+  cars                 Car[]
+  categories           VotingCategory[]
+  reservations         Reservation[]
+}
+
+model SiteMap {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  imagePath String
+  width     Int
+  height    Int
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  pois      MapPoi[]
+}
+
+model MapPoi {
+  id    String  @id @default(cuid())
+  mapId String
+  label String
+  icon  String?
+  shape Json // [[x,y],...] znormalizowane 0–1
+  map   SiteMap @relation(fields: [mapId], references: [id], onDelete: Cascade)
+}
+
+model House {
+  id           String        @id @default(cuid())
+  eventId      String
+  name         String
+  description  String?
+  capacity     Int
+  pricePerSlot Int? // grosze
+  active       Boolean       @default(true)
+  shape        Json // [[x,y],...] znormalizowane 0–1
+  sortOrder    Int           @default(0)
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  photos       HousePhoto[]
+  reservations Reservation[]
+
+  @@unique([eventId, name])
+}
+
+model HousePhoto {
+  id        String @id @default(cuid())
+  houseId   String
+  path      String
+  sortOrder Int    @default(0)
+  house     House  @relation(fields: [houseId], references: [id], onDelete: Cascade)
+}
+
+// 1 rezerwacja = 1 slot
+model Reservation {
+  id            String            @id @default(cuid())
+  eventId       String
+  houseId       String
+  userId        String?
+  contactName   String?
+  contactInfo   String?
+  notes         String?
+  adminNote     String?
+  status        ReservationStatus @default(CONFIRMED)
+  paymentStatus PaymentStatus     @default(UNPAID)
+  paidAt        DateTime?
+  createdAt     DateTime          @default(now())
+  cancelledAt   DateTime?
+  cancelledById String?
+  event         Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  house         House             @relation(fields: [houseId], references: [id])
+  user          User?             @relation(fields: [userId], references: [id])
+
+  @@index([houseId, status])
+  @@index([eventId, status])
+}
+
+model Car {
+  id          String     @id @default(cuid())
+  eventId     String
+  name        String
+  startNumber Int?
+  ownerName   String?
+  ownerUserId String?
+  year        Int?
+  description String?
+  visible     Boolean    @default(true)
+  sortOrder   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  event       Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  owner       User?      @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  photos      CarPhoto[]
+  votes       Vote[]
+
+  @@index([eventId])
+}
+
+model CarPhoto {
+  id        String  @id @default(cuid())
+  carId     String
+  thumbPath String
+  fullPath  String
+  width     Int
+  height    Int
+  sortOrder Int     @default(0)
+  isMain    Boolean @default(false)
+  car       Car     @relation(fields: [carId], references: [id], onDelete: Cascade)
+}
+
+model VotingCategory {
+  id          String  @id @default(cuid())
+  eventId     String
+  name        String
+  description String?
+  icon        String?
+  sortOrder   Int     @default(0)
+  event       Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  votes       Vote[]
+
+  @@unique([eventId, name])
+}
+
+// 1 głos na (użytkownik, kategoria)
+model Vote {
+  id         String         @id @default(cuid())
+  userId     String?
+  categoryId String
+  carId      String
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  category   VotingCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  car        Car            @relation(fields: [carId], references: [id], onDelete: Cascade)
+  user       User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, categoryId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  data      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+}
+
+model OutboxEmail {
+  id            String    @id @default(cuid())
+  to            String
+  subject       String
+  html          String
+  text          String
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now())
+  sentAt        DateTime?
+  lastError     String?
+  createdAt     DateTime  @default(now())
+}
+
+model RateLimit {
+  key         String   @id
+  count       Int
+  windowStart DateTime
+}
