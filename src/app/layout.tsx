@@ -5,6 +5,9 @@ import { getCurrentUser } from "@/server/auth/current";
 import { logoutAction } from "./(auth)/actions";
 import { CarFront, LogOut, Settings, UserRound } from "lucide-react";
 
+// Wszystkie strony zależą od sesji użytkownika — renderowanie dynamiczne (bez dostępu do bazy w czasie budowania).
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: { default: "OZC — zlot motoryzacyjny", template: "%s · OZC" },
   description: "Zapisy na domki, galeria aut i głosowanie — zlot OZC",
