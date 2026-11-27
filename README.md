@@ -62,3 +62,4 @@ Podgląd e-maili (gdy `SMTP_HOST` ustawiony na Mailpit): http://localhost:8025 (
 | [specs/tasks.md](specs/tasks.md) | Plan implementacji w kamieniach milowych |
 | [specs/open-questions.md](specs/open-questions.md) | Decyzje do podjęcia |
 | [docs/deploy.md](docs/deploy.md) | Wdrożenie na VPS, backup i odtwarzanie |
+| [docs/checklista-testow.md](docs/checklista-testow.md) | Checklista testów manualnych |
