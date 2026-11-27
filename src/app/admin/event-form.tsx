@@ -17,7 +17,6 @@ export interface EventFormValues {
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   reservationOpensAt: string;
   reservationClosesAt: string;
-  cancellationDeadline: string;
   votingOpensAt: string;
   votingClosesAt: string;
 }
@@ -51,7 +50,12 @@ export function EventForm({
         <Field label="Miejsce" name="location" error={fe(state, "location")}>
           <Input id="location" name="location" defaultValue={values.location} />
         </Field>
-        <Field label="Status" name="status" error={fe(state, "status")} hint="Szkic widzi tylko admin; archiwum = tylko do odczytu.">
+        <Field
+          label="Status"
+          name="status"
+          error={fe(state, "status")}
+          hint="Szkic widzi tylko admin; archiwum = tylko do odczytu."
+        >
           <Select id="status" name="status" defaultValue={values.status}>
             <option value="DRAFT">Szkic</option>
             <option value="PUBLISHED">Opublikowane</option>
@@ -70,10 +74,9 @@ export function EventForm({
       <fieldset className="rounded-lg border border-zinc-200 p-4">
         <legend className="px-1 text-sm font-semibold">Zapisy na domki</legend>
         <p className="mb-3 text-xs text-zinc-500">Wszystkie daty w strefie Europe/Warsaw.</p>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           {dt("reservationOpensAt", "Otwarcie zapisów", "Puste = zapisy zamknięte")}
-          {dt("reservationClosesAt", "Zamknięcie zapisów")}
-          {dt("cancellationDeadline", "Termin anulowania", "Puste = do końca okna zapisów")}
+          {dt("reservationClosesAt", "Zamknięcie zapisów", "Do tej chwili można też anulować i zmieniać domek")}
         </div>
       </fieldset>
       <fieldset className="rounded-lg border border-zinc-200 p-4">
@@ -82,7 +85,9 @@ export function EventForm({
           {dt("votingOpensAt", "Otwarcie głosowania")}
           {dt("votingClosesAt", "Zamknięcie głosowania")}
         </div>
-        <p className="mt-2 text-xs text-zinc-500">Głosowanie można też otworzyć/zamknąć ręcznie w zakładce „Głosowanie”.</p>
+        <p className="mt-2 text-xs text-zinc-500">
+          Głosowanie można też otworzyć/zamknąć ręcznie w zakładce „Głosowanie”.
+        </p>
       </fieldset>
       <SubmitButton pendingText="Zapisywanie…">{submitLabel}</SubmitButton>
     </ActionForm>

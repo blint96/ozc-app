@@ -7,7 +7,17 @@ import { ActionForm, FormMessage, SubmitButton } from "@/components/forms/form-b
 import { Button, buttonClass } from "@/components/ui/button";
 
 /** AC-RES-005: po terminie przycisk nieaktywny z informacją o kontakcie z organizatorem. */
-export function CancelReservationForm({ reservationId, disabled, slug }: { reservationId: string; disabled: boolean; slug: string }) {
+export function CancelReservationForm({
+  reservationId,
+  disabled,
+  locked = false,
+  slug,
+}: {
+  reservationId: string;
+  disabled: boolean;
+  locked?: boolean;
+  slug: string;
+}) {
   const [state, action, pending] = useActionState(cancelMyReservationAction, null);
   if (state?.ok)
     return (
@@ -25,12 +35,19 @@ export function CancelReservationForm({ reservationId, disabled, slug }: { reser
           Anuluj rezerwację
         </Button>
         <p className="text-sm text-zinc-600" data-testid="cancel-disabled">
-          Termin anulowania minął — skontaktuj się z organizatorem.
+          {locked
+            ? "Organizator zablokował zmiany w rezerwacjach — skontaktuj się z organizatorem."
+            : "Zapisy są zakończone — skontaktuj się z organizatorem."}
         </p>
       </div>
     );
   return (
-    <ActionForm action={action} pending={pending} state={state} confirmText="Na pewno anulować rezerwację? Twoje miejsce zostanie zwolnione.">
+    <ActionForm
+      action={action}
+      pending={pending}
+      state={state}
+      confirmText="Na pewno anulować rezerwację? Twoje miejsce zostanie zwolnione."
+    >
       <input type="hidden" name="reservationId" value={reservationId} />
       <FormMessage state={state} />
       <SubmitButton variant="destructive" pendingText="Anulowanie…" data-testid="cancel-button">

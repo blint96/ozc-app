@@ -9,9 +9,12 @@ import {
   createManualReservation,
   moveReservation,
   setAdminNote,
+  setPaidAmount,
   setPayment,
+  setReservationsLocked,
 } from "@/domain/reservations";
 import { formStr, toActionError, type ActionResult } from "@/server/action";
+import { parseZlToGrosze } from "@/domain/payments";
 
 async function adminCtx() {
   const admin = await requireAdmin();
@@ -59,6 +62,19 @@ export async function adminPaymentAction(_p: ActionResult | null, fd: FormData):
   }
 }
 
+/** REQ-RES-014 */
+export async function adminPaidAmountAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const { ctx } = await adminCtx();
+    const amount = parseZlToGrosze(formStr(fd, "paidAmount"));
+    if (amount === undefined) return { ok: false, error: "Podaj kwotę w zł, np. 150 lub 150,50" };
+    const r = await setPaidAmount(db, { reservationId: formStr(fd, "reservationId"), amount }, ctx);
+    return done(r.eventId, "Zapisano kwotę.");
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
 export async function adminNoteAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
   try {
     const { ctx } = await adminCtx();
@@ -89,6 +105,19 @@ export async function adminManualReservationAction(_p: ActionResult | null, fd: 
       });
     await createManualReservation(db, input, ctx);
     return done(input.eventId, `Dodano rezerwację dla „${input.contactName}”.`);
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+/** REQ-RES-013 */
+export async function setReservationsLockedAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const { ctx } = await adminCtx();
+    const eventId = formStr(fd, "eventId");
+    await setReservationsLocked(db, eventId, formStr(fd, "locked") === "1", ctx);
+    revalidatePath(`/admin/e/${eventId}`, "layout");
+    return done(eventId);
   } catch (e) {
     return toActionError(e);
   }

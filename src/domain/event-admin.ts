@@ -13,7 +13,6 @@ export interface EventData {
   status: EventStatus;
   reservationOpensAt?: Date | null;
   reservationClosesAt?: Date | null;
-  cancellationDeadline?: Date | null;
   votingOpensAt?: Date | null;
   votingClosesAt?: Date | null;
 }

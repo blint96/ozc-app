@@ -5,35 +5,37 @@ type EventWindows = Pick<
   | "status"
   | "reservationOpensAt"
   | "reservationClosesAt"
-  | "cancellationDeadline"
+  | "reservationsLocked"
   | "votingOpensAt"
   | "votingClosesAt"
   | "votingManualOpen"
 >;
 
-/** REQ-EVT-005, REQ-RES-002: rezerwacje tylko gdy PUBLISHED i teraz ∈ okno zapisów. */
+/** REQ-EVT-005, REQ-RES-002: rezerwacje tylko gdy PUBLISHED i teraz ∈ okno zapisów (i brak blokady, REQ-RES-013). */
 export function isReservationWindowOpen(e: EventWindows, now: Date): boolean {
   if (e.status !== "PUBLISHED") return false;
+  if (e.reservationsLocked) return false;
   if (!e.reservationOpensAt) return false; // brak skonfigurowanego okna = zapisy zamknięte
   if (now < e.reservationOpensAt) return false;
   if (e.reservationClosesAt && now >= e.reservationClosesAt) return false;
   return true;
 }
 
-export type ReservationWindowState = "not-published" | "not-configured" | "before" | "open" | "after";
+export type ReservationWindowState = "not-published" | "locked" | "not-configured" | "before" | "open" | "after";
 
 export function reservationWindowState(e: EventWindows, now: Date): ReservationWindowState {
   if (e.status !== "PUBLISHED") return "not-published";
+  if (e.reservationsLocked) return "locked";
   if (!e.reservationOpensAt) return "not-configured";
   if (now < e.reservationOpensAt) return "before";
   if (e.reservationClosesAt && now >= e.reservationClosesAt) return "after";
   return "open";
 }
 
-/** REQ-RES-005: uczestnik anuluje do cancellationDeadline (brak terminu = do końca okna zapisów). */
+/** REQ-RES-005: uczestnik anuluje do zamknięcia zapisów (brak daty zamknięcia = bez limitu). */
 export function canParticipantCancel(e: EventWindows, now: Date): boolean {
   if (e.status !== "PUBLISHED") return false; // ARCHIVED = tylko do odczytu (REQ-EVT-006)
-  if (e.cancellationDeadline) return now < e.cancellationDeadline;
+  if (e.reservationsLocked) return false; // REQ-RES-013
   if (e.reservationClosesAt) return now < e.reservationClosesAt;
   return true;
 }

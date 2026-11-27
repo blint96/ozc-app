@@ -10,7 +10,7 @@ Jeśli skonfigurowano `SMTP_*`, system wysyła powiadomienia informacyjne; jeśl
 | ID | Prio | Wymaganie |
 |---|---|---|
 | REQ-ADM-001 | SHOULD | Wysyłka przez SMTP konfigurowany env (host, port, user, hasło, nadawca). Brak konfiguracji = funkcja wyłączona, bez błędów. |
-| REQ-ADM-002 | SHOULD | E-maile: potwierdzenie rezerwacji (domek, termin anulowania, link do mapy); anulowanie (przez uczestnika lub admina); przeniesienie przez admina. |
+| REQ-ADM-002 | SHOULD | E-maile: potwierdzenie rezerwacji (domek, data zamknięcia zapisów = termin anulowania/zmian, link do mapy); anulowanie (przez uczestnika lub admina); przeniesienie przez admina. |
 | REQ-ADM-003 | SHOULD | Szablony HTML + tekst, po polsku, z nazwą wydarzenia. |
 | REQ-ADM-004 | SHOULD | Błąd wysyłki nie cofa rezerwacji — kolejka `OutboxEmail` z ponowieniami (worker w procesie aplikacji). |
 | REQ-ADM-005 | COULD | Wiadomość zbiorcza do uczestników wydarzenia (wszyscy / z rezerwacją / nieopłaceni). |

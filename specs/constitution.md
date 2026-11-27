@@ -53,4 +53,5 @@ Zmiana stacku wymaga wpisu w „Rejestrze decyzji” poniżej.
 | 2026-11-27 | „shadcn/ui” = własne komponenty w stylu shadcn w `src/components/ui` (bez CLI i Radix) | Mniej zależności; potrzebujemy kilku prostych komponentów |
 | 2026-11-27 | Akcje admina wywołane przez nie-admina zwracają błąd „Brak uprawnień” (Server Action) / 403 (route handler); strony `/admin/**` → 404 | Server Actions nie mają statusu HTTP; nie zdradzamy istnienia panelu |
 | 2026-11-27 | HEIC: dekodowanie przez `heic-convert` (WASM), gdy libvips w `sharp` nie obsługuje HEVC | Prekompilowany `sharp` wspiera tylko AVIF w kontenerze HEIF |
+| 2026-11-27 | Usunięto `Event.cancellationDeadline`; anulowanie/zmiana domku do `reservationClosesAt`; dodano ręczną blokadę `reservationsLocked` (REQ-RES-013) | Decyzja właściciela — zbędne pole, prostsza konfiguracja |
 | 2026-11-27 | Porty usług dev konfigurowalne w `.env` (`OZC_DB_PORT` itd.) | Na maszynie dewelopera 5432/8025 mogą być zajęte |

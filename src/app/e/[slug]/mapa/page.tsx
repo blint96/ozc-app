@@ -23,7 +23,10 @@ export default async function MapPage({ params }: { params: Promise<{ slug: stri
     }),
     getOccupancy(db, event.id, viewer?.id ?? null),
     viewer
-      ? db.reservation.findFirst({ where: { eventId: event.id, userId: viewer.id, status: "CONFIRMED" }, include: { house: true } })
+      ? db.reservation.findFirst({
+          where: { eventId: event.id, userId: viewer.id, status: "CONFIRMED" },
+          include: { house: true },
+        })
       : null,
   ]);
   const ws = reservationWindowState(event, new Date());
@@ -32,11 +35,13 @@ export default async function MapPage({ params }: { params: Promise<{ slug: stri
       ? `Zapisy od ${formatDateTime(event.reservationOpensAt)}`
       : ws === "after"
         ? "Zapisy zakończone."
-        : ws === "open"
-          ? null
-          : ws === "not-configured"
-            ? "Termin zapisów zostanie ogłoszony wkrótce."
-            : "Zapisy niedostępne.";
+        : ws === "locked"
+          ? "Rezerwacje są zablokowane przez organizatora."
+          : ws === "open"
+            ? null
+            : ws === "not-configured"
+              ? "Termin zapisów zostanie ogłoszony wkrótce."
+              : "Zapisy niedostępne.";
   return (
     <Suspense>
       <MapView

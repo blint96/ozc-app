@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient, type Reservation } from "@prisma/client";
 import { DomainError } from "./errors";
 import { canParticipantCancel, isReservationWindowOpen } from "./events";
+import { paymentStatusForAmount } from "./payments";
 import { audit, type AuditContext } from "@/server/audit";
 import { enqueueEmail } from "@/server/mailer";
 import { reservationCancelledEmail, reservationConfirmedEmail, reservationMovedEmail } from "@/server/emails";
@@ -46,6 +47,11 @@ function assertNotArchived(ev: { status: string }) {
   if (ev.status === "ARCHIVED") throw new DomainError("EventArchived");
 }
 
+/** REQ-RES-013: blokada admina ma pierwszeństwo przed oknem zapisów / terminem anulowania (czytelny komunikat). */
+function assertNotLocked(ev: { reservationsLocked: boolean }) {
+  if (ev.reservationsLocked) throw new DomainError("ReservationsLocked");
+}
+
 function isUniqueViolation(e: unknown) {
   return (
     (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") ||
@@ -67,6 +73,7 @@ export async function reserve(
     return await db.$transaction(async (tx) => {
       const ev = await loadEvent(tx, input.eventId);
       assertNotArchived(ev);
+      assertNotLocked(ev);
       if (!isReservationWindowOpen(ev, now)) throw new DomainError("WindowClosed");
       const houses = await lockHouses(tx, input.eventId, [input.houseId]);
       const house = houses.get(input.houseId)!;
@@ -89,7 +96,7 @@ export async function reserve(
           eventName: ev.name,
           eventSlug: ev.slug,
           houseName: house.name,
-          cancellationDeadline: ev.cancellationDeadline,
+          reservationClosesAt: ev.reservationClosesAt,
         }),
       );
       return r;
@@ -119,6 +126,7 @@ export async function cancelReservation(
     if (!input.asAdmin && r.userId !== input.actorId) throw new DomainError("NotOwner");
     if (r.status !== "CONFIRMED") throw new DomainError("NoReservation");
     assertNotArchived(r.event);
+    if (!input.asAdmin) assertNotLocked(r.event);
     if (!input.asAdmin && !canParticipantCancel(r.event, now)) throw new DomainError("DeadlinePassed");
     await lockHouses(tx, r.eventId, [r.houseId]);
     const updated = await tx.reservation.update({
@@ -166,6 +174,7 @@ export async function moveReservation(
     if (!input.asAdmin && r.userId !== input.actorId) throw new DomainError("NotOwner");
     if (r.status !== "CONFIRMED") throw new DomainError("NoReservation");
     assertNotArchived(r.event);
+    if (!input.asAdmin) assertNotLocked(r.event);
     if (!input.asAdmin && !isReservationWindowOpen(r.event, now)) throw new DomainError("WindowClosed");
     if (r.houseId === input.newHouseId) throw new DomainError("SameHouse");
     const houses = await lockHouses(tx, r.eventId, [r.houseId, input.newHouseId]);
@@ -175,7 +184,13 @@ export async function moveReservation(
     // ponowne sprawdzenie statusu po blokadzie (równoległe anulowanie)
     const fresh = await tx.reservation.findUniqueOrThrow({ where: { id: r.id } });
     if (fresh.status !== "CONFIRMED") throw new DomainError("NoReservation");
-    const updated = await tx.reservation.update({ where: { id: r.id }, data: { houseId: target.id } });
+    // REQ-RES-014: przy wpisanej kwocie status zależy od ceny nowego domku
+    let paymentData = {};
+    if (fresh.paidAmount !== null) {
+      const { pricePerSlot } = await tx.house.findUniqueOrThrow({ where: { id: target.id }, select: { pricePerSlot: true } });
+      paymentData = { paymentStatus: paymentStatusForAmount(pricePerSlot, fresh.paidAmount) };
+    }
+    const updated = await tx.reservation.update({ where: { id: r.id }, data: { houseId: target.id, ...paymentData } });
     await audit(tx, ctx, "reservation.move", "Reservation", r.id, {
       from: r.house.name,
       to: target.name,
@@ -200,7 +215,10 @@ export async function moveReservation(
   }, TX_OPTS);
 }
 
-/** REQ-RES-008: oznaczanie płatności (z datą oznaczenia). */
+/**
+ * REQ-RES-008: oznaczanie płatności (z datą oznaczenia).
+ * REQ-RES-014: „opłacone” wpisuje pełną cenę slotu, „cofnij” czyści kwotę.
+ */
 export async function setPayment(
   db: PrismaClient,
   input: { reservationId: string; paid: boolean },
@@ -208,14 +226,44 @@ export async function setPayment(
   now = new Date(),
 ) {
   return db.$transaction(async (tx) => {
-    const r = await tx.reservation.findUnique({ where: { id: input.reservationId }, include: { event: true } });
+    const r = await tx.reservation.findUnique({ where: { id: input.reservationId }, include: { event: true, house: true } });
     if (!r) throw new DomainError("NotFound");
     assertNotArchived(r.event);
     const updated = await tx.reservation.update({
       where: { id: r.id },
-      data: { paymentStatus: input.paid ? "PAID" : "UNPAID", paidAt: input.paid ? now : null },
+      data: {
+        paymentStatus: input.paid ? "PAID" : "UNPAID",
+        paidAt: input.paid ? now : null,
+        paidAmount: input.paid ? (r.house.pricePerSlot ?? r.paidAmount) : null,
+      },
     });
     await audit(tx, ctx, input.paid ? "reservation.paid" : "reservation.unpaid", "Reservation", r.id);
+    return updated;
+  });
+}
+
+/** REQ-RES-014: kwota wpłaty (grosze; null = brak informacji). Status płatności wynika z kwoty i ceny domku. */
+export async function setPaidAmount(
+  db: PrismaClient,
+  input: { reservationId: string; amount: number | null },
+  ctx: AuditContext,
+  now = new Date(),
+) {
+  return db.$transaction(async (tx) => {
+    const r = await tx.reservation.findUnique({ where: { id: input.reservationId }, include: { event: true, house: true } });
+    if (!r) throw new DomainError("NotFound");
+    assertNotArchived(r.event);
+    const paymentStatus = paymentStatusForAmount(r.house.pricePerSlot, input.amount);
+    const updated = await tx.reservation.update({
+      where: { id: r.id },
+      data: {
+        paidAmount: input.amount,
+        paymentStatus,
+        // data ostatniej wpłaty: przy każdej zmianie dodatniej kwoty
+        paidAt: input.amount !== null && input.amount > 0 ? (input.amount === r.paidAmount ? r.paidAt : now) : null,
+      },
+    });
+    await audit(tx, ctx, "reservation.amount", "Reservation", r.id, { amount: input.amount, price: r.house.pricePerSlot });
     return updated;
   });
 }
@@ -264,4 +312,14 @@ export async function createManualReservation(
     });
     return r;
   }, TX_OPTS);
+}
+
+/** REQ-RES-013: ręczna blokada / odblokowanie zmian w rezerwacjach dla uczestników. */
+export async function setReservationsLocked(db: PrismaClient, eventId: string, locked: boolean, ctx: AuditContext) {
+  const ev = await db.event.findUnique({ where: { id: eventId } });
+  if (!ev) throw new DomainError("NotFound");
+  assertNotArchived(ev);
+  const updated = await db.event.update({ where: { id: eventId }, data: { reservationsLocked: locked } });
+  await audit(db, ctx, locked ? "reservations.lock" : "reservations.unlock", "Event", eventId);
+  return updated;
 }

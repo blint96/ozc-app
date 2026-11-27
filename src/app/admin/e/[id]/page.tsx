@@ -26,7 +26,6 @@ export default async function AdminEventSettings({ params }: { params: Promise<{
           status: e.status,
           reservationOpensAt: toLocalInput(e.reservationOpensAt),
           reservationClosesAt: toLocalInput(e.reservationClosesAt),
-          cancellationDeadline: toLocalInput(e.cancellationDeadline),
           votingOpensAt: toLocalInput(e.votingOpensAt),
           votingClosesAt: toLocalInput(e.votingClosesAt),
         }}

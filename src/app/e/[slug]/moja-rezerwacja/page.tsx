@@ -5,6 +5,7 @@ import { requireUserPage } from "@/server/auth/current";
 import { canParticipantCancel, isReservationWindowOpen } from "@/domain/events";
 import { formatDateTime } from "@/lib/dates";
 import { formatPrice } from "@/lib/utils";
+import { paymentShortfall } from "@/domain/payments";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert } from "@/components/ui/alert";
@@ -60,10 +61,19 @@ export default async function MyReservationPage({
   }
   const canCancel = canParticipantCancel(event, now);
   const canMove = isReservationWindowOpen(event, now);
-  const roommates = r.house.reservations.filter((x) => x.id !== r.id).map((x) => x.user?.nickname ?? x.contactName ?? "Gość");
+  const roommates = r.house.reservations
+    .filter((x) => x.id !== r.id)
+    .map((x) => x.user?.nickname ?? x.contactName ?? "Gość");
+  const shortfall = paymentShortfall(r.house.pricePerSlot, r.paidAmount);
   return (
     <div className="mx-auto max-w-2xl space-y-4 px-4 py-8">
       <h1 className="text-2xl font-bold">Moja rezerwacja</h1>
+      {shortfall > 0 && (
+        <Alert variant="warning" data-testid="underpaid">
+          Niedopłata: <strong>{formatPrice(shortfall)}</strong> — wpłacono {formatPrice(r.paidAmount)} z{" "}
+          {formatPrice(r.house.pricePerSlot)}. Dopłać brakującą kwotę organizatorowi.
+        </Alert>
+      )}
       <Card className="space-y-4 p-5" data-testid="my-reservation">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-xl font-semibold">{r.house.name}</h2>
@@ -83,14 +93,20 @@ export default async function MyReservationPage({
               <dd>{formatPrice(r.house.pricePerSlot)} / os.</dd>
             </>
           )}
+          {r.paidAmount !== null && (
+            <>
+              <dt className="text-zinc-500">Wpłacono</dt>
+              <dd>{formatPrice(r.paidAmount)}</dd>
+            </>
+          )}
           {r.notes && (
             <>
               <dt className="text-zinc-500">Uwagi</dt>
               <dd className="whitespace-pre-line">{r.notes}</dd>
             </>
           )}
-          <dt className="text-zinc-500">Anulowanie do</dt>
-          <dd>{event.cancellationDeadline ? formatDateTime(event.cancellationDeadline) : "końca zapisów"}</dd>
+          <dt className="text-zinc-500">Zmiany i anulowanie do</dt>
+          <dd>{event.reservationClosesAt ? formatDateTime(event.reservationClosesAt) : "końca zapisów"}</dd>
         </dl>
         <div>
           <h3 className="mb-1 text-sm font-semibold">Współlokatorzy</h3>
@@ -112,20 +128,31 @@ export default async function MyReservationPage({
         {canMove ? (
           <>
             <p className="text-sm text-zinc-600">
-              Wybierz inny domek na mapie i kliknij „Przenieś się do tego domku”. Jeśli nowy domek będzie pełny, Twoja obecna
-              rezerwacja zostanie bez zmian.
+              Wybierz inny domek na mapie i kliknij „Przenieś się do tego domku”. Jeśli nowy domek będzie pełny, Twoja
+              obecna rezerwacja zostanie bez zmian.
             </p>
             <Link href={`/e/${slug}/mapa`} className={buttonClass("outline")}>
               Otwórz mapę
             </Link>
           </>
+        ) : event.reservationsLocked ? (
+          <p className="text-sm text-zinc-600">
+            Organizator zablokował zmiany w rezerwacjach. Skontaktuj się z organizatorem.
+          </p>
         ) : (
-          <p className="text-sm text-zinc-600">Zmiana domku jest możliwa tylko w trakcie zapisów. Skontaktuj się z organizatorem.</p>
+          <p className="text-sm text-zinc-600">
+            Zmiana domku jest możliwa tylko w trakcie zapisów. Skontaktuj się z organizatorem.
+          </p>
         )}
       </Card>
       <Card className="space-y-3 p-5">
         <h2 className="font-semibold">Anuluj rezerwację</h2>
-        <CancelReservationForm reservationId={r.id} disabled={!canCancel} slug={slug} />
+        <CancelReservationForm
+          reservationId={r.id}
+          disabled={!canCancel}
+          locked={event.reservationsLocked}
+          slug={slug}
+        />
       </Card>
     </div>
   );

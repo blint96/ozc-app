@@ -69,7 +69,6 @@ async function main() {
       status: "PUBLISHED",
       reservationOpensAt: new Date(now - 2 * DAY),
       reservationClosesAt: new Date(now + 30 * DAY),
-      cancellationDeadline: new Date(now + 20 * DAY),
       votingManualOpen: true,
     },
   });

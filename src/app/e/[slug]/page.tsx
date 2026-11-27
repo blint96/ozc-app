@@ -46,7 +46,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="checker absolute inset-x-0 bottom-0 h-1.5 text-white/10" aria-hidden />
         <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium uppercase tracking-[0.2em] text-orange-300">
           <span className="h-1.5 w-1.5 rounded-full bg-orange-400 shadow-[0_0_8px_2px_rgb(251_146_60/0.8)]" />
-          Zlot motoryzacyjny
+          Wydarzenie
         </p>
         <h1 className="max-w-3xl text-4xl font-black leading-[1.05] tracking-tight sm:text-6xl">{event.name}</h1>
         <p className="mt-5 flex flex-wrap gap-2 text-sm text-zinc-300">
@@ -88,6 +88,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               )}
               {ws === "before" && <>Zapisy od {formatDateTime(event.reservationOpensAt)}.</>}
               {ws === "after" && <>Zapisy zakończone.</>}
+              {ws === "locked" && <>Rezerwacje są zablokowane przez organizatora.</>}
               {ws === "not-configured" && <>Termin zapisów zostanie ogłoszony wkrótce.</>}
               {ws === "not-published" && <>Zapisy niedostępne.</>}
             </p>
@@ -159,7 +160,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               [
                 ["Otwarcie zapisów", formatDateTime(event.reservationOpensAt)],
                 ["Zamknięcie zapisów", formatDateTime(event.reservationClosesAt)],
-                ["Termin anulowania", formatDateTime(event.cancellationDeadline)],
                 [
                   "Głosowanie",
                   event.votingOpensAt

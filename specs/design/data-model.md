@@ -67,7 +67,6 @@ model Event {
   status               EventStatus @default(DRAFT)
   reservationOpensAt   DateTime?
   reservationClosesAt  DateTime?
-  cancellationDeadline DateTime?
   votingOpensAt        DateTime?
   votingClosesAt       DateTime?
   votingManualOpen     Boolean     @default(false)
@@ -130,6 +129,7 @@ model Reservation {
   status        ReservationStatus @default(CONFIRMED)
   paymentStatus PaymentStatus     @default(UNPAID)
   paidAt        DateTime?
+  paidAmount    Int?      // grosze, REQ-RES-014
   createdAt     DateTime          @default(now())
   cancelledAt   DateTime?
   cancelledById String?

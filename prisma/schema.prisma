@@ -73,7 +73,7 @@ model Event {
   status               EventStatus      @default(DRAFT)
   reservationOpensAt   DateTime?
   reservationClosesAt  DateTime?
-  cancellationDeadline DateTime?
+  reservationsLocked   Boolean          @default(false) // REQ-RES-013: ręczna blokada zmian przez admina
   votingOpensAt        DateTime?
   votingClosesAt       DateTime?
   votingManualOpen     Boolean          @default(false)
@@ -145,6 +145,7 @@ model Reservation {
   status        ReservationStatus @default(CONFIRMED)
   paymentStatus PaymentStatus     @default(UNPAID)
   paidAt        DateTime?
+  paidAmount    Int? // grosze, REQ-RES-014: kwota wpłaty wpisana przez admina (null = brak informacji)
   createdAt     DateTime          @default(now())
   cancelledAt   DateTime?
   cancelledById String?

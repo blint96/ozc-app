@@ -124,7 +124,6 @@ export const eventFormSchema = z
     endsAt: z.string().min(1, { error: "Podaj datę zakończenia" }),
     reservationOpensAt: optionalDate,
     reservationClosesAt: optionalDate,
-    cancellationDeadline: optionalDate,
     votingOpensAt: optionalDate,
     votingClosesAt: optionalDate,
     status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),

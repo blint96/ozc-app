@@ -9,7 +9,7 @@ interface Ctx {
   eventName: string;
   eventSlug: string;
   houseName: string;
-  cancellationDeadline?: Date | null;
+  reservationClosesAt?: Date | null;
 }
 
 function esc(s: string) {
@@ -30,7 +30,7 @@ const mapUrl = (slug: string) => `${env.appUrl}/e/${slug}/mapa`;
 const myUrl = (slug: string) => `${env.appUrl}/e/${slug}/moja-rezerwacja`;
 
 export function reservationConfirmedEmail(c: Ctx): EmailMessage {
-  const deadline = c.cancellationDeadline ? formatDateTime(c.cancellationDeadline) : null;
+  const deadline = c.reservationClosesAt ? formatDateTime(c.reservationClosesAt) : null;
   const subject = `${c.eventName}: potwierdzenie rezerwacji — ${c.houseName}`;
   const text = [
     `Cześć ${c.nickname}!`,

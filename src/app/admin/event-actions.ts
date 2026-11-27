@@ -32,7 +32,6 @@ function parseEventForm(fd: FormData): EventData {
     status: raw.status,
     reservationOpensAt: d(raw.reservationOpensAt),
     reservationClosesAt: d(raw.reservationClosesAt),
-    cancellationDeadline: d(raw.cancellationDeadline),
     votingOpensAt: d(raw.votingOpensAt),
     votingClosesAt: d(raw.votingClosesAt),
   };

@@ -2,6 +2,9 @@ import { db } from "@/server/db";
 import { getCurrentUser } from "@/server/auth/current";
 import { toCsv } from "@/lib/csv";
 import { formatDateTime } from "@/lib/dates";
+import { paymentShortfall } from "@/domain/payments";
+
+const zl = (grosze: number | null) => (grosze === null ? "" : (grosze / 100).toFixed(2).replace(".", ","));
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     orderBy: [{ house: { sortOrder: "asc" } }, { house: { name: "asc" } }, { createdAt: "asc" }],
   });
   const csv = toCsv(
-    ["Domek", "Nick", "Imię", "Nazwisko", "E-mail", "Telefon", "Płatność", "Data wpłaty", "Uwagi", "Notatka admina", "Zarezerwowano"],
+    ["Domek", "Nick", "Imię", "Nazwisko", "E-mail", "Telefon", "Płatność", "Data wpłaty", "Cena (zł)", "Wpłacono (zł)", "Niedopłata (zł)", "Uwagi", "Notatka admina", "Zarezerwowano"],
     rows.map((r) => [
       r.house.name,
       r.user?.nickname ?? r.contactName ?? "",
@@ -28,6 +31,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       r.user?.phone ?? r.contactInfo ?? "",
       r.paymentStatus === "PAID" ? "opłacone" : "nieopłacone",
       r.paidAt ? formatDateTime(r.paidAt) : "",
+      zl(r.house.pricePerSlot),
+      zl(r.paidAmount),
+      paymentShortfall(r.house.pricePerSlot, r.paidAmount) > 0 ? zl(paymentShortfall(r.house.pricePerSlot, r.paidAmount)) : "",
       r.notes ?? "",
       r.adminNote ?? "",
       formatDateTime(r.createdAt),

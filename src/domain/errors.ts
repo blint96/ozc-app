@@ -18,6 +18,7 @@ export type DomainErrorCode =
   | "EventNotDeletable"
   | "EventArchived"
   | "WindowClosed"
+  | "ReservationsLocked"
   | "HouseFull"
   | "HouseInactive"
   | "AlreadyReserved"

@@ -6,6 +6,7 @@ import {
   adminManualReservationAction,
   adminMoveAction,
   adminNoteAction,
+  adminPaidAmountAction,
   adminPaymentAction,
 } from "./actions";
 import { ActionForm, FormMessage, SubmitButton, fe } from "@/components/forms/form-bits";
@@ -18,15 +19,16 @@ export function ReservationRowActions({
   reservation,
   houses,
 }: {
-  reservation: { id: string; houseId: string; status: string; paid: boolean; adminNote: string };
+  reservation: { id: string; houseId: string; status: string; paid: boolean; paidAmountZl: string; adminNote: string };
   houses: HouseOpt[];
 }) {
   const [cState, cAction, cPending] = useActionState(adminCancelAction, null);
   const [mState, mAction, mPending] = useActionState(adminMoveAction, null);
   const [pState, pAction, pPending] = useActionState(adminPaymentAction, null);
   const [nState, nAction, nPending] = useActionState(adminNoteAction, null);
+  const [aState, aAction, aPending] = useActionState(adminPaidAmountAction, null);
   const [showMove, setShowMove] = useState(false);
-  const err = [cState, mState, pState, nState].find((s) => s && !s.ok);
+  const err = [cState, mState, pState, nState, aState].find((s) => s && !s.ok);
   const active = reservation.status === "CONFIRMED";
   return (
     <div className="flex min-w-64 flex-col gap-2">
@@ -66,6 +68,25 @@ export function ReservationRowActions({
               ))}
           </Select>
           <SubmitButton size="sm">OK</SubmitButton>
+        </ActionForm>
+      )}
+      {active && (
+        <ActionForm action={aAction} pending={aPending} className="flex items-center gap-1">
+          <input type="hidden" name="reservationId" value={reservation.id} />
+          <Input
+            key={reservation.paidAmountZl}
+            name="paidAmount"
+            defaultValue={reservation.paidAmountZl}
+            inputMode="decimal"
+            className="h-8 w-24 text-xs"
+            placeholder="Wpłata zł"
+            aria-label="Kwota wpłaty (zł)"
+            data-testid="paid-amount"
+          />
+          <span className="text-xs text-zinc-500">zł</span>
+          <SubmitButton size="sm" variant="ghost" data-testid="save-paid-amount">
+            Zapisz
+          </SubmitButton>
         </ActionForm>
       )}
       <ActionForm action={nAction} pending={nPending} state={nState} className="flex gap-1">

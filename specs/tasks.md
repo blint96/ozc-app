@@ -92,6 +92,8 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 | [x] T6.7 | Usuwanie konta + anonimizacja | AUTH-012 |
 | [x] T6.8 | POI na mapie, tabela domków z edycją masową | MAP-007, MAP-008 |
 | [x] T6.9 | Minimalna liczba osób w domku + stan „poniżej minimum” | MAP-010, MAP-027 |
+| [x] T6.10 | Ręczna blokada rezerwacji przez admina | RES-013 |
+| [x] T6.11 | Kwota wpłaty i niedopłata (admin + uczestnik) | RES-014 |
 
 ## M7 — COULD (backlog)
 Lista rezerwowa (RES-012), zgłoszenia aut przez uczestników (CAR-008), ekran ogłoszenia wyników (VOTE-010),

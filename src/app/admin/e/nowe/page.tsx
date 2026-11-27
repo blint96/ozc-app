@@ -22,7 +22,6 @@ export default function NewEventPage() {
           status: "DRAFT",
           reservationOpensAt: "",
           reservationClosesAt: "",
-          cancellationDeadline: "",
           votingOpensAt: "",
           votingClosesAt: "",
         }}

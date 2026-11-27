@@ -79,7 +79,7 @@ test("AC-RES-008 / REQ-RES-005: anulowanie zwalnia slot", async ({ page }) => {
   await expect(panel.getByTestId("house-slots")).toHaveText(before!);
 });
 
-test("AC-RES-005: po terminie anulowania przycisk nieaktywny", async ({ page }) => {
+test("AC-RES-005: po zamknięciu zapisów przycisk anulowania nieaktywny", async ({ page }) => {
   const ev = await edb.event.create({
     data: {
       slug: `po-terminie-${Date.now()}`,
@@ -88,8 +88,7 @@ test("AC-RES-005: po terminie anulowania przycisk nieaktywny", async ({ page }) 
       startsAt: new Date(Date.now() + 10 * 86400000),
       endsAt: new Date(Date.now() + 11 * 86400000),
       reservationOpensAt: new Date(Date.now() - 5 * 86400000),
-      reservationClosesAt: new Date(Date.now() + 5 * 86400000),
-      cancellationDeadline: new Date(Date.now() - 86400000),
+      reservationClosesAt: new Date(Date.now() - 86400000),
     },
   });
   const house = await edb.house.create({ data: { eventId: ev.id, name: "D1", capacity: 2, shape: [[0, 0], [0.1, 0], [0.1, 0.1]] } });

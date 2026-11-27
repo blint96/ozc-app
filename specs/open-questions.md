@@ -36,7 +36,7 @@ z tabeli „Otwarte” albo jako drobne doprecyzowania. Do potwierdzenia przez w
 | Q10 | Zgłaszanie aut | **Tylko admin** | `/admin/e/[id]/auta` |
 | Q14 | E-maile | **Opcjonalne** — tylko gdy `SMTP_HOST` ustawiony; lokalnie Mailpit | `server/mailer.ts` |
 | D1 | Brak `reservationOpensAt` | Zapisy **zamknięte** („termin zostanie ogłoszony”) | `domain/events.ts` |
-| D2 | Brak `cancellationDeadline` | Anulowanie możliwe **do końca okna zapisów** | `domain/events.ts` |
+| D2 | ~~Brak `cancellationDeadline`~~ — pole usunięte (2026-11-27, decyzja właściciela) | Anulowanie możliwe **do końca okna zapisów** | `domain/events.ts` |
 | D3 | Usunięcie konta | Konto **anonimizowane** (nie kasowane fizycznie), rezerwacje w minionych wydarzeniach zostają w historii; ostatni admin nie może usunąć konta | `domain/account.ts` |
 | D4 | Ręczna rezerwacja admina | Dozwolona także w domku **nieaktywnym** (np. dla organizatorów), z kontrolą liczby slotów | `domain/reservations.ts` |
 | D5 | Głos na auto ukryte | Odrzucany (jak auto spoza wydarzenia) | `domain/voting.ts` |

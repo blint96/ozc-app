@@ -12,7 +12,8 @@ Wydarzenie ma: nazwę, `slug` (URL, np. `ozc-2026`), opis (markdown), miejsce, d
 rozpoczęcia/zakończenia, zdjęcie główne, oraz **niezależne okna czasowe**:
 
 - **okno zapisów** (`reservationOpensAt`, `reservationClosesAt`),
-- **termin anulowania** (`cancellationDeadline`),
+- (anulowanie i zmiana domku przez uczestnika możliwe do zamknięcia zapisów — brak osobnego terminu anulowania),
+- **ręczna blokada rezerwacji** (`reservationsLocked`, REQ-RES-013) — nadrzędna wobec okna zapisów,
 - **okno głosowania** (`votingOpensAt`, `votingClosesAt`) + ręczny przełącznik admina.
 
 Status: `DRAFT` (widoczne tylko dla admina) → `PUBLISHED` → `ARCHIVED` (tylko do odczytu).

@@ -58,10 +58,10 @@ export async function makeEvent(data: Partial<Event> = {}): Promise<Event> {
       status: data.status ?? "PUBLISHED",
       reservationOpensAt: data.reservationOpensAt === undefined ? new Date(now - DAY) : data.reservationOpensAt,
       reservationClosesAt: data.reservationClosesAt === undefined ? new Date(now + 10 * DAY) : data.reservationClosesAt,
-      cancellationDeadline: data.cancellationDeadline === undefined ? new Date(now + 5 * DAY) : data.cancellationDeadline,
       votingOpensAt: data.votingOpensAt ?? null,
       votingClosesAt: data.votingClosesAt ?? null,
       votingManualOpen: data.votingManualOpen ?? false,
+      reservationsLocked: data.reservationsLocked ?? false,
       resultsPublished: data.resultsPublished ?? false,
     },
   });
