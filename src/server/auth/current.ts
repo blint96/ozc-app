@@ -75,7 +75,8 @@ export async function clearSessionCookies() {
 
 export async function getClientIp(): Promise<string> {
   const h = await headers();
+  // Ostatnia wartość = adres widziany przez nasze proxy (Caddy nadpisuje nagłówek od niezaufanych klientów).
   const xff = h.get("x-forwarded-for");
-  if (xff) return xff.split(",")[0].trim();
+  if (xff) return xff.split(",").map((s) => s.trim()).filter(Boolean).at(-1) ?? "unknown";
   return h.get("x-real-ip") ?? "local";
 }

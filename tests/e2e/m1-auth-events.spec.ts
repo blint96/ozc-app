@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { ADMIN, USER_PASSWORD, login, logout, uniq } from "./helpers";
+import { ADMIN, USER_PASSWORD, freshIp, login, logout, uniq } from "./helpers";
 
 test("AC-AUTH-001: rejestracja loguje od razu", async ({ page }) => {
   const nick = uniq("Nowy");
+  await freshIp(page);
   await page.goto("/rejestracja");
   await page.getByLabel("E-mail (login)").fill(`${nick}@example.com`);
   await page.getByLabel("Nick (ksywka)").fill(nick);
@@ -14,6 +15,7 @@ test("AC-AUTH-001: rejestracja loguje od razu", async ({ page }) => {
 });
 
 test("AC-AUTH-002/004: walidacja nicku i hasła w formularzu", async ({ page }) => {
+  await freshIp(page);
   await page.goto("/rejestracja");
   await page.getByLabel("E-mail (login)").fill(`${uniq("x")}@example.com`);
   await page.getByLabel("Nick (ksywka)").fill("bambo");
@@ -55,6 +57,7 @@ test("AC-AUTH-006: reset hasła przez admina wymusza zmianę", async ({ page, br
   // nowy użytkownik
   const nick = uniq("Reset");
   const email = `${nick.toLowerCase()}@example.com`;
+  await freshIp(page);
   await page.goto("/rejestracja");
   await page.getByLabel("E-mail (login)").fill(email);
   await page.getByLabel("Nick (ksywka)").fill(nick);
@@ -91,6 +94,7 @@ test("AC-AUTH-009: zmiana hasła wylogowuje inne urządzenie", async ({ browser 
   const nick = uniq("Dwa");
   const email = `${nick.toLowerCase()}@example.com`;
   const laptop = await (await browser.newContext()).newPage();
+  await freshIp(laptop);
   await laptop.goto("/rejestracja");
   await laptop.getByLabel("E-mail (login)").fill(email);
   await laptop.getByLabel("Nick (ksywka)").fill(nick);

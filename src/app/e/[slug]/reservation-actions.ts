@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { db } from "@/server/db";
 import { getClientIp, requireUser } from "@/server/auth/current";
 import { cancelReservation, moveReservation, reserve } from "@/domain/reservations";
@@ -48,16 +49,18 @@ export async function moveMyReservationAction(_p: ActionResult | null, fd: FormD
 
 /** REQ-RES-005 */
 export async function cancelMyReservationAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  let slug: string;
   try {
     const user = await requireUser();
-    await cancelReservation(
+    const r = await cancelReservation(
       db,
       { reservationId: formStr(fd, "reservationId"), actorId: user.id, asAdmin: false },
       { actorId: user.id, ip: await getClientIp() },
     );
+    slug = (await db.event.findUniqueOrThrow({ where: { id: r.eventId } })).slug;
     revalidatePath(`/e`, "layout");
-    return { ok: true, message: "Rezerwacja została anulowana." };
   } catch (e) {
     return toActionError(e);
   }
+  redirect(`/e/${slug}/moja-rezerwacja?anulowano=1`);
 }

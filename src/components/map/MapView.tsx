@@ -35,7 +35,12 @@ export function MapView({
   const [view, setView] = useState<"map" | "list">(!image || params.get("widok") === "lista" ? "list" : "map");
   const inflight = useRef(false);
 
-  useEffect(() => setOccupancy(initialOccupancy), [initialOccupancy]);
+  // nowe dane z serwera (router.refresh) — aktualizacja stanu w trakcie renderu, bez efektu
+  const [prevInitial, setPrevInitial] = useState(initialOccupancy);
+  if (prevInitial !== initialOccupancy) {
+    setPrevInitial(initialOccupancy);
+    setOccupancy(initialOccupancy);
+  }
 
   const refresh = useCallback(async () => {
     if (inflight.current) return;

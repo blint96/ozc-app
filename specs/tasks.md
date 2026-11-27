@@ -41,12 +41,12 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 ## M3 — Rezerwacje (rdzeń — najwięcej testów)
 | # | Zadanie | REQ |
 |---|---|---|
-| [ ] T3.1 | `domain/reservations.reserve` z blokadą + testy współbieżności | RES-001…004, AC-RES-002, AC-RES-003 |
-| [ ] T3.2 | UI rezerwacji w panelu domku (uwagi, regulamin, „przenieś się” gdy już ma rezerwację) | RES-001, AC-RES-004 |
-| [ ] T3.3 | „Moja rezerwacja”: podgląd, anulowanie, zmiana domku (atomowo) | RES-005, RES-006 |
-| [ ] T3.4 | Admin: tabela rezerwacji, filtry, podsumowanie, anuluj/przenieś/opłacone, notatka | RES-007, RES-008 |
-| [ ] T3.5 | Eksport CSV (UTF-8 BOM) | RES-009 |
-| [ ] T3.6 | Audit log zmian rezerwacji (z IP) | RES-011 |
+| [x] T3.1 | `domain/reservations.reserve` z blokadą + testy współbieżności | RES-001…004, AC-RES-002, AC-RES-003 |
+| [x] T3.2 | UI rezerwacji w panelu domku (uwagi, regulamin, „przenieś się” gdy już ma rezerwację) | RES-001, AC-RES-004 |
+| [x] T3.3 | „Moja rezerwacja”: podgląd, anulowanie, zmiana domku (atomowo) | RES-005, RES-006 |
+| [x] T3.4 | Admin: tabela rezerwacji, filtry, podsumowanie, anuluj/przenieś/opłacone, notatka | RES-007, RES-008 |
+| [x] T3.5 | Eksport CSV (UTF-8 BOM) | RES-009 |
+| [x] T3.6 | Audit log zmian rezerwacji (z IP) | RES-011 |
 
 **🎯 Po M3 (+ M-VPS): system nadaje się do otwarcia zapisów na domki.**
 
@@ -83,7 +83,7 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 | # | Zadanie | REQ |
 |---|---|---|
 | [ ] T6.2 | Duplikacja wydarzenia | EVT-007 |
-| [ ] T6.4 | Ręczne rezerwacje admina dla osób bez konta | RES-010 |
+| [x] T6.4 | Ręczne rezerwacje admina dla osób bez konta | RES-010 |
 | [ ] T6.5 | Kody QR dla aut | VOTE-009 |
 | [ ] T6.6 | Opcjonalne e-maile (SMTP + outbox): potwierdzenie/anulowanie/przeniesienie | ADM-001…004 |
 | [ ] T6.7 | Usuwanie konta + anonimizacja | AUTH-012 |

@@ -7,14 +7,22 @@ import { formatDateTime } from "@/lib/dates";
 import { formatPrice } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/alert";
 import { buttonClass } from "@/components/ui/button";
 import { CancelReservationForm } from "./cancel-form";
 
 export const metadata = { title: "Moja rezerwacja" };
 
 /** REQ-RES-005, REQ-RES-006 */
-export default async function MyReservationPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function MyReservationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ anulowano?: string }>;
+}) {
   const { slug } = await params;
+  const { anulowano } = await searchParams;
   const { event } = await getVisibleEvent(slug);
   const user = await requireUserPage(`/e/${slug}/moja-rezerwacja`);
   const r = await db.reservation.findFirst({
@@ -36,6 +44,11 @@ export default async function MyReservationPage({ params }: { params: Promise<{ 
     return (
       <div className="mx-auto max-w-2xl px-4 py-8">
         <h1 className="mb-4 text-2xl font-bold">Moja rezerwacja</h1>
+        {anulowano && (
+          <Alert variant="success" className="mb-4" data-testid="form-success">
+            Rezerwacja została anulowana — miejsce jest znów wolne.
+          </Alert>
+        )}
         <Card className="p-6 text-center">
           <p className="text-zinc-600">Nie masz jeszcze rezerwacji na {event.name}.</p>
           <Link href={`/e/${slug}/mapa`} className={buttonClass("default", "lg", "mt-4")}>
