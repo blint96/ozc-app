@@ -32,7 +32,7 @@
 | ID | Prio | Wymaganie |
 |---|---|---|
 | REQ-MAP-020 | MUST | Mapa wyświetla domki pokolorowane wg stanu: **wolny** (zielony), **częściowo zajęty** (żółty), **pełny** (czerwony/szary), **nieaktywny** (szary, kreskowany), **mój domek** (wyróżniony obrysem). Kolor + wzór/ikona (dostępność — nie tylko kolor). |
-| REQ-MAP-021 | MUST | Na każdym domku etykieta z numerem i liczbą wolnych miejsc (np. „7 · 2/6”). |
+| REQ-MAP-021 | MUST | Na każdym domku etykieta z numerem i liczbą wolnych miejsc (np. „7 · 2/6”). Przy zoomie etykiety (domków i POI) zachowują stały rozmiar na ekranie — nie powiększają się razem z mapą. |
 | REQ-MAP-022 | MUST | Kliknięcie/tap domku otwiera panel (desktop: boczny; mobile: bottom sheet) ze szczegółami: nazwa, zdjęcia, opis, cena, wolne/wszystkie sloty, **lista nicków osób, które zarezerwowały miejsce w domku** (+ „wolne” dla pustych slotów), przycisk „Rezerwuj”. |
 | REQ-MAP-023 | MUST | Mapa obsługuje zoom i przesuwanie (kółko, pinch, przyciski +/−), działa płynnie na telefonie przy 100 domkach. |
 | REQ-MAP-024 | MUST | Alternatywny widok **listy domków** (filtr: tylko z wolnymi slotami) — dostępność i słabe telefony. |
