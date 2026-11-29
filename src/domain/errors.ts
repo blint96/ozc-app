@@ -37,7 +37,9 @@ export type DomainErrorCode =
   | "CarNotInEvent"
   | "CategoryHasVotes"
   | "CarHasVotes"
-  | "NoMap";
+  | "NoMap"
+  | "SubmissionsClosed"
+  | "AlreadySubmitted";
 
 export class DomainError extends Error {
   constructor(

@@ -31,6 +31,13 @@ enum PaymentStatus {
   PAID
 }
 
+/// REQ-CAR-009, REQ-CAR-012
+enum CarApproval {
+  PENDING
+  APPROVED
+  REVOKED
+}
+
 model User {
   id                 String        @id @default(cuid())
   email              String        @unique // znormalizowany: trim + lowercase
@@ -48,6 +55,7 @@ model User {
   reservations       Reservation[]
   votes              Vote[]
   ownedCars          Car[]
+  submittedCars      Car[]         @relation("CarSubmitter")
 }
 
 model Session {
@@ -62,29 +70,30 @@ model Session {
 }
 
 model Event {
-  id                   String           @id @default(cuid())
-  slug                 String           @unique
-  name                 String
-  description          String?
-  location             String?
-  coverImage           String?
-  startsAt             DateTime
-  endsAt               DateTime
-  status               EventStatus      @default(DRAFT)
-  reservationOpensAt   DateTime?
-  reservationClosesAt  DateTime?
-  reservationsLocked   Boolean          @default(false) // REQ-RES-013: ręczna blokada zmian przez admina
-  votingOpensAt        DateTime?
-  votingClosesAt       DateTime?
-  votingManualOpen     Boolean          @default(false)
-  resultsPublished     Boolean          @default(false)
-  terms                String? // regulamin wydarzenia (akceptowany przy rezerwacji)
-  createdAt            DateTime         @default(now())
-  map                  SiteMap?
-  houses               House[]
-  cars                 Car[]
-  categories           VotingCategory[]
-  reservations         Reservation[]
+  id                    String           @id @default(cuid())
+  slug                  String           @unique
+  name                  String
+  description           String?
+  location              String?
+  coverImage            String?
+  startsAt              DateTime
+  endsAt                DateTime
+  status                EventStatus      @default(DRAFT)
+  reservationOpensAt    DateTime?
+  reservationClosesAt   DateTime?
+  reservationsLocked    Boolean          @default(false) // REQ-RES-013: ręczna blokada zmian przez admina
+  votingOpensAt         DateTime?
+  votingClosesAt        DateTime?
+  votingManualOpen      Boolean          @default(false)
+  resultsPublished      Boolean          @default(false)
+  terms                 String? // regulamin wydarzenia (akceptowany przy rezerwacji)
+  carSubmissionsEnabled Boolean          @default(false) // REQ-CAR-013
+  createdAt             DateTime         @default(now())
+  map                   SiteMap?
+  houses                House[]
+  cars                  Car[]
+  categories            VotingCategory[]
+  reservations          Reservation[]
 }
 
 model SiteMap {
@@ -158,21 +167,29 @@ model Reservation {
 }
 
 model Car {
-  id          String     @id @default(cuid())
-  eventId     String
-  name        String
-  startNumber Int?
-  ownerName   String?
-  ownerUserId String?
-  year        Int?
-  description String?
-  visible     Boolean    @default(true)
-  sortOrder   Int        @default(0)
-  createdAt   DateTime   @default(now())
-  event       Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  owner       User?      @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
-  photos      CarPhoto[]
-  votes       Vote[]
+  id            String      @id @default(cuid())
+  eventId       String
+  name          String
+  startNumber   Int?
+  ownerName     String?
+  ownerUserId   String?
+  year          Int?
+  description   String?
+  visible       Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  // REQ-CAR-008…012: publiczne ⇔ visible && approval = APPROVED (helper publicCarWhere).
+  // Unikalny indeks częściowy car_one_submission (eventId, submittedById) — w migracji SQL.
+  approval      CarApproval @default(APPROVED)
+  submittedById String?
+  approvedAt    DateTime?
+  approvedById  String?
+  revokeReason  String?
+  event         Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  owner         User?       @relation(fields: [ownerUserId], references: [id], onDelete: SetNull)
+  submittedBy   User?       @relation("CarSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  photos        CarPhoto[]
+  votes         Vote[]
 
   @@index([eventId])
 }

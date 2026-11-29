@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { getClientIp, requireAdmin } from "@/server/auth/current";
-import { addCarPhoto, createCar, updateCar, deleteCar, deleteCarPhoto, reorderCarPhotos, setMainCarPhoto, type CarData } from "@/domain/cars";
+import { addCarPhoto, approveCar, revokeCarApproval, createCar, updateCar, deleteCar, deleteCarPhoto, reorderCarPhotos, setMainCarPhoto, type CarData } from "@/domain/cars";
 import { carFormSchema } from "@/lib/validation";
 import { fileToBuffer, storeCarPhoto } from "@/server/uploads";
 import { formBool, formStr, toActionError, type ActionResult } from "@/server/action";
@@ -141,6 +141,31 @@ export async function toggleCarVisibleAction(_p: ActionResult | null, fd: FormDa
     const car = await db.car.update({ where: { id: cur.id }, data: { visible: formStr(fd, "visible") === "1" } });
     refresh(car.eventId);
     return { ok: true };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+/** REQ-CAR-011: akceptacja zgłoszenia (także ponowna po cofnięciu — REQ-CAR-012). */
+export async function approveCarAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const admin = await requireAdmin();
+    const car = await approveCar(db, formStr(fd, "carId"), { actorId: admin.id, ip: await getClientIp() });
+    refresh(car.eventId);
+    return { ok: true, message: "Auto zaakceptowane — jest widoczne w galerii." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+/** REQ-CAR-012: cofnięcie akceptacji z opcjonalnym powodem (głosy zostają w bazie). */
+export async function revokeCarApprovalAction(_p: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  try {
+    const admin = await requireAdmin();
+    const reason = z.string().trim().max(500, { error: "Powód może mieć max 500 znaków" }).parse(formStr(fd, "reason"));
+    const car = await revokeCarApproval(db, formStr(fd, "carId"), reason || null, { actorId: admin.id, ip: await getClientIp() });
+    refresh(car.eventId);
+    return { ok: true, message: "Cofnięto akceptację — auto nie jest publiczne." };
   } catch (e) {
     return toActionError(e);
   }

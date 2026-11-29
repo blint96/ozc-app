@@ -63,6 +63,7 @@ export async function makeEvent(data: Partial<Event> = {}): Promise<Event> {
       votingManualOpen: data.votingManualOpen ?? false,
       reservationsLocked: data.reservationsLocked ?? false,
       resultsPublished: data.resultsPublished ?? false,
+      carSubmissionsEnabled: data.carSubmissionsEnabled ?? false,
     },
   });
 }

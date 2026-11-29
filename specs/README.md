@@ -41,7 +41,7 @@ kod + testy          ← implementacja, testy nazwane ID wymagań
 | [features/02-events.md](features/02-events.md) | Wydarzenia (wiele edycji) | Done (COULD EVT-009 — backlog) |
 | [features/03-map-houses.md](features/03-map-houses.md) | Mapa ośrodka i domki | Done (COULD MAP-026 częściowo: legenda) |
 | [features/04-reservations.md](features/04-reservations.md) | Rezerwacja miejsc | Done (COULD RES-012 — backlog) |
-| [features/05-cars.md](features/05-cars.md) | Samochody (zdjęcia, nazwy) | Done (COULD CAR-008 — backlog) |
+| [features/05-cars.md](features/05-cars.md) | Samochody (zdjęcia, nazwy) | Done (w tym zgłoszenia uczestników CAR-008…014 — M8) |
 | [features/06-voting.md](features/06-voting.md) | Kategorie i głosowanie | Done (COULD VOTE-010 — backlog) |
 | [features/07-notifications.md](features/07-notifications.md) | E-maile systemowe | Done (COULD ADM-005 — backlog) |
 | [features/08-deployment.md](features/08-deployment.md) | Wdrożenie (k3s), backup | In progress — lokalnie Done; produkcja k3s `czegokolwiek.pl` (TV.7–TV.8) |

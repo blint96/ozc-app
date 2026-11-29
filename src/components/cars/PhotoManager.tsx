@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Star, Trash2, Upload } from "lucide-react";
-import { deleteCarPhotoAction, reorderCarPhotosAction, setMainPhotoAction, uploadCarPhotoAction } from "./actions";
+import type { ActionResult } from "@/server/action";
 import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 
@@ -11,8 +11,24 @@ const MAX = 10;
 const MAX_MB = 15;
 const ACCEPT = "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
 
-/** REQ-CAR-002: wiele plików naraz, drag & drop, zdjęcie główne, zmiana kolejności. */
-export function PhotoManager({ carId, photos }: { carId: string; photos: { id: string; url: string; isMain: boolean }[] }) {
+/** Akcje serwera — admin (REQ-CAR-002) albo właściciel zgłoszenia (REQ-CAR-010); autoryzacja po stronie akcji. */
+export interface CarPhotoActions {
+  upload: (carId: string, fd: FormData) => Promise<ActionResult>;
+  reorder: (carId: string, ids: string[]) => Promise<ActionResult>;
+  setMain: (carId: string, photoId: string) => Promise<ActionResult>;
+  remove: (carId: string, photoId: string) => Promise<ActionResult>;
+}
+
+/** REQ-CAR-002, REQ-CAR-010: wiele plików naraz, drag & drop, zdjęcie główne, zmiana kolejności. */
+export function PhotoManager({
+  carId,
+  photos,
+  actions,
+}: {
+  carId: string;
+  photos: { id: string; url: string; isMain: boolean }[];
+  actions: CarPhotoActions;
+}) {
   const router = useRouter();
   const [order, setOrder] = useState(photos);
   const [prevPhotos, setPrevPhotos] = useState(photos);
@@ -41,7 +57,7 @@ export function PhotoManager({ carId, photos }: { carId: string; photos: { id: s
       setProgress(`Wysyłanie ${i + 1}/${batch.length}: ${f.name}`);
       const fd = new FormData();
       fd.append("photo", f);
-      const r = await uploadCarPhotoAction(carId, fd);
+      const r = await actions.upload(carId, fd);
       if (!r.ok) errs.push(`${f.name}: ${r.error}`);
     }
     setProgress(null);
@@ -52,7 +68,7 @@ export function PhotoManager({ carId, photos }: { carId: string; photos: { id: s
   function persistOrder(next: typeof order) {
     setOrder(next);
     startTransition(async () => {
-      const r = await reorderCarPhotosAction(carId, next.map((p) => p.id));
+      const r = await actions.reorder(carId, next.map((p) => p.id));
       if (!r.ok) setErrors([r.error]);
       router.refresh();
     });
@@ -155,7 +171,8 @@ export function PhotoManager({ carId, photos }: { carId: string; photos: { id: s
                 title="Ustaw jako główne"
                 onClick={() =>
                   startTransition(async () => {
-                    await setMainPhotoAction(carId, p.id);
+                    const r = await actions.setMain(carId, p.id);
+                    if (!r.ok) setErrors([r.error]);
                     router.refresh();
                   })
                 }
@@ -170,7 +187,8 @@ export function PhotoManager({ carId, photos }: { carId: string; photos: { id: s
                 onClick={() => {
                   if (!confirm("Usunąć to zdjęcie?")) return;
                   startTransition(async () => {
-                    await deleteCarPhotoAction(carId, p.id);
+                    const r = await actions.remove(carId, p.id);
+                    if (!r.ok) setErrors([r.error]);
                     router.refresh();
                   });
                 }}

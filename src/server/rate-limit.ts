@@ -61,4 +61,6 @@ export const RULES = {
   loginAccount: (email: string): RateLimitRule => ({ key: `login:acct:${email}`, limit: 10, windowMs: 15 * MIN }),
   loginIp: (ip: string): RateLimitRule => ({ key: `login:ip:${ip}`, limit: 30, windowMs: 15 * MIN }),
   registerIp: (ip: string): RateLimitRule => ({ key: `register:ip:${ip}`, limit: 5, windowMs: 60 * MIN }),
+  // D12: upload zdjęć auta przez uczestnika (przetwarzanie sharp jest kosztowne)
+  carPhotoUser: (userId: string): RateLimitRule => ({ key: `carphoto:user:${userId}`, limit: 60, windowMs: 60 * MIN }),
 };

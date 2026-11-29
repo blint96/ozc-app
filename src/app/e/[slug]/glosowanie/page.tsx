@@ -4,7 +4,7 @@ import { getVisibleEvent } from "@/server/queries";
 import { requireUserPage } from "@/server/auth/current";
 import { isVotingOpen } from "@/domain/events";
 import { getMyVotes } from "@/domain/voting";
-import { mainPhoto } from "@/domain/cars";
+import { mainPhoto, publicCarWhere } from "@/domain/cars";
 import { uploadUrl } from "@/server/uploads";
 import { formatDateTime } from "@/lib/dates";
 import { Card } from "@/components/ui/card";
@@ -21,7 +21,7 @@ export default async function VotingPage({ params }: { params: Promise<{ slug: s
   const [categories, cars, myVotes] = await Promise.all([
     db.votingCategory.findMany({ where: { eventId: event.id }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
     db.car.findMany({
-      where: { eventId: event.id, visible: true },
+      where: { eventId: event.id, ...publicCarWhere },
       orderBy: [{ sortOrder: "asc" }, { startNumber: "asc" }],
       include: { photos: true },
     }),

@@ -15,6 +15,7 @@ export interface EventData {
   reservationClosesAt?: Date | null;
   votingOpensAt?: Date | null;
   votingClosesAt?: Date | null;
+  carSubmissionsEnabled?: boolean; // REQ-CAR-013
 }
 
 function mapSlugError(e: unknown): never {
@@ -84,6 +85,7 @@ export async function duplicateEvent(
         location: src.location,
         coverImage: src.coverImage,
         terms: src.terms,
+        carSubmissionsEnabled: src.carSubmissionsEnabled,
         startsAt: src.startsAt,
         endsAt: src.endsAt,
         status: "DRAFT",

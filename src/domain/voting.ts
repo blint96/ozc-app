@@ -4,6 +4,7 @@ import { DomainError } from "./errors";
 import { assertEventWritable } from "./guards";
 import { isVotingOpen } from "./events";
 import { audit, type AuditContext } from "@/server/audit";
+import { isCarPublic, publicCarWhere } from "./cars";
 
 /**
  * REQ-VOTE-002, REQ-VOTE-004, REQ-VOTE-005: głos = upsert (uczestnik, kategoria).
@@ -18,8 +19,9 @@ export async function castVote(
   const category = await db.votingCategory.findUnique({ where: { id: input.categoryId }, include: { event: true } });
   if (!category) throw new DomainError("NotFound");
   if (!isVotingOpen(category.event, now)) throw new DomainError("VotingClosed");
-  const car = await db.car.findUnique({ where: { id: input.carId }, select: { eventId: true, visible: true } });
-  if (!car || car.eventId !== category.eventId || !car.visible) throw new DomainError("CarNotInEvent");
+  const car = await db.car.findUnique({ where: { id: input.carId }, select: { eventId: true, visible: true, approval: true } });
+  // REQ-CAR-009, REQ-CAR-012: tylko auta publiczne (widoczne i zaakceptowane)
+  if (!car || car.eventId !== category.eventId || !isCarPublic(car)) throw new DomainError("CarNotInEvent");
   const user = await db.user.findUnique({ where: { id: input.userId }, select: { deletedAt: true } });
   if (!user || user.deletedAt) throw new DomainError("Unauthorized");
   const rows = await db.$queryRaw<{ inserted: boolean }[]>`
@@ -67,7 +69,7 @@ export async function getResults(
       JOIN "VotingCategory" c ON c.id = v."categoryId" WHERE c."eventId" = ${eventId}`,
   ]);
   const cars = await db.car.findMany({
-    where: { eventId, ...(opts.visibleOnly ? { visible: true } : {}) },
+    where: { eventId, ...(opts.visibleOnly ? publicCarWhere : {}) },
     select: { id: true, name: true, startNumber: true },
   });
   const carById = new Map(cars.map((c) => [c.id, c]));

@@ -75,3 +75,41 @@ export function reservationMovedEmail(c: Ctx & { fromHouse: string }): EmailMess
   );
   return { to: c.to, subject, text, html };
 }
+
+// ---------- REQ-CAR-014: zgłoszenia aut ----------
+
+interface CarCtx {
+  to: string;
+  nickname: string;
+  eventName: string;
+  eventSlug: string;
+  carName: string;
+}
+
+const myCarUrl = (slug: string) => `${env.appUrl}/e/${slug}/moje-auto`;
+
+export function carApprovedEmail(c: CarCtx): EmailMessage {
+  const subject = `${c.eventName}: Twoje auto zostało zaakceptowane — ${c.carName}`;
+  const text = `Cześć ${c.nickname}!\n\nOrganizator zaakceptował Twoje auto „${c.carName}” — jest już widoczne w galerii ${c.eventName}.\nTwoje auto: ${myCarUrl(c.eventSlug)}`;
+  const html = layout(
+    "Auto zaakceptowane",
+    `<p>Cześć <b>${esc(c.nickname)}</b>!</p><p>Organizator zaakceptował Twoje auto <b>${esc(c.carName)}</b> — jest już widoczne w galerii.</p>
+<p><a href="${myCarUrl(c.eventSlug)}" style="color:#c2410c">Zobacz swoje auto</a></p>`,
+    c.eventName,
+  );
+  return { to: c.to, subject, text, html };
+}
+
+export function carRevokedEmail(c: CarCtx & { reason: string | null }): EmailMessage {
+  const subject = `${c.eventName}: cofnięto akceptację auta — ${c.carName}`;
+  const why = c.reason ? `\nPowód: ${c.reason}` : "";
+  const text = `Cześć ${c.nickname}!\n\nOrganizator cofnął akceptację Twojego auta „${c.carName}” — auto nie jest teraz widoczne w galerii ${c.eventName}.${why}\nTwoje auto: ${myCarUrl(c.eventSlug)}`;
+  const html = layout(
+    "Cofnięto akceptację auta",
+    `<p>Cześć <b>${esc(c.nickname)}</b>!</p><p>Organizator cofnął akceptację Twojego auta <b>${esc(c.carName)}</b> — auto nie jest teraz widoczne w galerii.</p>
+${c.reason ? `<p>Powód: <i>${esc(c.reason)}</i></p>` : ""}
+<p><a href="${myCarUrl(c.eventSlug)}" style="color:#c2410c">Zobacz swoje auto</a></p>`,
+    c.eventName,
+  );
+  return { to: c.to, subject, text, html };
+}

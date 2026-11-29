@@ -28,6 +28,7 @@ export default async function AdminEventSettings({ params }: { params: Promise<{
           reservationClosesAt: toLocalInput(e.reservationClosesAt),
           votingOpensAt: toLocalInput(e.votingOpensAt),
           votingClosesAt: toLocalInput(e.votingClosesAt),
+          carSubmissionsEnabled: e.carSubmissionsEnabled,
         }}
       />
       {e.status === "DRAFT" && e._count.reservations === 0 && <DeleteEventForm id={e.id} />}

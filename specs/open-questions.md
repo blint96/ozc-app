@@ -1,6 +1,6 @@
 # Otwarte pytania
 
-## Rozstrzygnięte (2026-11-27)
+## Rozstrzygnięte (2026-11-27, Q10: 2026-11-29)
 
 | # | Pytanie | Decyzja | Zaktualizowane |
 |---|---|---|---|
@@ -12,6 +12,7 @@
 | Q9 | Logowanie? | **E-mail (login) + hasło + nick**, bez potwierdzania e-maila. Reset hasła przez admina. | 01, 07, 08, constitution, data-model |
 | Q7 | Czy uczestnicy widzą, kto jest w danym domku? | **Tak — po nicku** (zalogowani). Gość widzi tylko obłożenie. | 03, 04 |
 | Q13 | Imię i nazwisko wymagane? | **Opcjonalne.** Wymagane tylko e-mail, nick, hasło. | 01, 04 |
+| Q10 | Czy auta zgłaszają uczestnicy? | **Tak** — uczestnik zgłasza 1 auto na wydarzenie, admin akceptuje i może cofnąć akceptację. Edycja zaakceptowanego auta nie cofa akceptacji. Cofnięcie akceptacji nie kasuje głosów. Decyzja właściciela 2026-11-29. | 05, data-model, routes |
 | Q12 | Domena / VPS? | **`czegokolwiek.pl`** (DNS i TLS przez Cloudflare) na istniejącym serwerze z k3s (`cli.cykfood.com`), namespace `ozc`. Decyzja właściciela 2026-11-27. | 08, tasks, constitution |
 
 ## Otwarte
@@ -20,7 +21,6 @@
 |---|---|---|---|
 | Q4 | Czy nieopłacona rezerwacja wygasa po X dniach? | Nie (admin anuluje ręcznie). | 04 |
 | Q9b | Samodzielny reset hasła przez e-mail? | Nie w MVP — reset robi admin. Do włączenia, gdy będzie SMTP (REQ-AUTH-013). | 01 |
-| Q10 | Czy auta zgłaszają uczestnicy? | Tylko admin w MVP; zgłoszenia z moderacją jako COULD. | 05 |
 | Q11 | Ile domków i czy plan ośrodka istnieje jako obraz? | ~10–100 domków, plan jako zdjęcie/skan/rysunek. | 03 |
 | Q14 | Czy wysyłamy jakiekolwiek e-maile (potwierdzenia rezerwacji)? | **Opcjonalne** — działają tylko gdy skonfigurowano SMTP; lokalnie podgląd w Mailpit. | 07 |
 
@@ -33,7 +33,7 @@ z tabeli „Otwarte” albo jako drobne doprecyzowania. Do potwierdzenia przez w
 |---|---|---|---|
 | Q4 | Wygasanie nieopłaconych rezerwacji | **Nie wygasają**; admin anuluje ręcznie | `domain/reservations.ts` |
 | Q9b | Samodzielny reset hasła | **Brak** (reset przez admina) | `/admin/uzytkownicy` |
-| Q10 | Zgłaszanie aut | **Tylko admin** | `/admin/e/[id]/auta` |
+| Q10 | Zgłaszanie aut | ~~**Tylko admin**~~ — rozstrzygnięte 2026-11-29 (zgłoszenia uczestników z akceptacją, REQ-CAR-008…014) | `/admin/e/[id]/auta` |
 | Q14 | E-maile | **Opcjonalne** — tylko gdy `SMTP_HOST` ustawiony; lokalnie Mailpit | `server/mailer.ts` |
 | D1 | Brak `reservationOpensAt` | Zapisy **zamknięte** („termin zostanie ogłoszony”) | `domain/events.ts` |
 | D2 | ~~Brak `cancellationDeadline`~~ — pole usunięte (2026-11-27, decyzja właściciela) | Anulowanie możliwe **do końca okna zapisów** | `domain/events.ts` |
@@ -45,3 +45,5 @@ z tabeli „Otwarte” albo jako drobne doprecyzowania. Do potwierdzenia przez w
 | D8 | ARCHIVED a akcje admina | „Całkowicie tylko do odczytu” obejmuje też admina (mapa, auta, kategorie, wyniki, notatki, płatności). Wyjątek: edycja ustawień/statusu wydarzenia (żeby móc je od-archiwizować) | `domain/guards.ts` |
 | D9 | Głos tuż po zamknięciu | Brak blokady między sprawdzeniem okna a zapisem — głos może wejść w ułamku sekundy po zamknięciu. Akceptowalne przy tej skali | `domain/voting.ts` |
 | D10 | Limit rejestracji 5/h na IP | Zgodnie ze specyfikacją — **uwaga:** na zlocie wiele osób może dzielić jedno IP (Wi-Fi ośrodka / NAT operatora). Rozważ podniesienie limitu | `server/rate-limit.ts` |
+| D11 | Zdjęcia aut oczekujących na akceptację | Serwowane z `uploads` jak pozostałe (nieodgadywalne nazwy plików); niepubliczne są strony i listy, nie same pliki. Do potwierdzenia | `server/uploads.ts`, `Caddyfile` |
+| D12 | Limit uploadu zdjęć auta przez uczestnika | **60 zdjęć / h na konto** (przetwarzanie sharp jest kosztowne; admin bez limitu). Do potwierdzenia | `server/rate-limit.ts` |

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/server/db";
 import { buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { EventStatusBadge } from "@/components/event-status-badge";
 import { formatDateRange } from "@/lib/dates";
 import { Plus } from "lucide-react";
@@ -16,6 +17,9 @@ export default async function AdminHome() {
   });
   const counts = await db.reservation.groupBy({ by: ["eventId"], where: { status: "CONFIRMED" }, _count: true });
   const resBy = new Map(counts.map((c) => [c.eventId, c._count]));
+  // REQ-CAR-011: licznik zgłoszeń aut do akceptacji
+  const pending = await db.car.groupBy({ by: ["eventId"], where: { approval: "PENDING" }, _count: true });
+  const pendingBy = new Map(pending.map((c) => [c.eventId, c._count]));
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-4">
@@ -34,6 +38,11 @@ export default async function AdminHome() {
                   {e.name}
                 </Link>
                 <EventStatusBadge status={e.status} />
+                {(pendingBy.get(e.id) ?? 0) > 0 && (
+                  <Link href={`/admin/e/${e.id}/auta?filtr=do-akceptacji`} data-testid={`pending-cars-${e.slug}`}>
+                    <Badge variant="yellow">{pendingBy.get(e.id)} aut do akceptacji</Badge>
+                  </Link>
+                )}
               </div>
               <p className="text-sm text-zinc-500">
                 {formatDateRange(e.startsAt, e.endsAt)} · /e/{e.slug} · {e._count.houses} domków · {resBy.get(e.id) ?? 0} rezerwacji ·{" "}

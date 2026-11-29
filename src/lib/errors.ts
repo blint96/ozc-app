@@ -41,6 +41,8 @@ const MESSAGES: Record<DomainErrorCode, string | ((d: Record<string, unknown>) =
   CategoryHasVotes: "Kategoria ma oddane głosy — potwierdź usunięcie.",
   CarHasVotes: "Auto ma oddane głosy — potwierdź usunięcie.",
   NoMap: "Najpierw wgraj mapę ośrodka.",
+  SubmissionsClosed: "Zgłaszanie aut w tym wydarzeniu jest wyłączone.",
+  AlreadySubmitted: "Masz już zgłoszone auto w tym wydarzeniu",
 };
 
 export function errorMessage(e: unknown): string {

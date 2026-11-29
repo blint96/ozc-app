@@ -17,6 +17,7 @@
 | `/e/[slug]/moja-rezerwacja` | Szczegóły, anuluj, zmień domek | zalogowany | RES-005, RES-006 |
 | `/e/[slug]/auta` | Galeria aut, wyszukiwanie | wszyscy | CAR-006 |
 | `/e/[slug]/auta/[carId]` | Auto: zdjęcia, opis, głosowanie z poziomu auta | wszyscy | CAR-006, VOTE-009 |
+| `/e/[slug]/moje-auto` | Moje zgłoszone auto: status, edycja danych i zdjęć; formularz zgłoszenia, gdy brak auta | zalogowany | CAR-008, CAR-010 |
 | `/e/[slug]/glosowanie` | Kategorie + wybór aut | zalogowany | VOTE-003 |
 | `/e/[slug]/wyniki` | Podium (gdy opublikowane) | wszyscy | VOTE-007 |
 
@@ -28,7 +29,7 @@
 | `/admin/e/[id]` | Ustawienia wydarzenia (dane, okna czasowe, status, opcje) | EVT-001…008 |
 | `/admin/e/[id]/mapa` | Upload planu + edytor kształtów + tabela domków | MAP-001…009 |
 | `/admin/e/[id]/rezerwacje` | Tabela, filtry, akcje (anuluj/przenieś/opłacone), eksport CSV, dodaj ręcznie | RES-007…011 |
-| `/admin/e/[id]/auta` | Lista aut, formularz z uploadem zdjęć, QR | CAR-001…007, VOTE-009 |
+| `/admin/e/[id]/auta` | Lista aut (zakładka „Do akceptacji” z licznikiem), akceptacja / cofnięcie akceptacji, formularz z uploadem zdjęć, QR | CAR-001…007, CAR-011, CAR-012, VOTE-009 |
 | `/admin/e/[id]/kategorie` | CRUD kategorii, sortowanie | VOTE-001 |
 | `/admin/e/[id]/glosowanie` | Otwórz/zamknij, wyniki na żywo, publikacja | VOTE-002, 006, 007, 008 |
 | `/admin/e/[id]/wiadomosci` | Wysyłka zbiorcza | ADM-005 |
@@ -46,6 +47,11 @@
 | `cancelReservation` | reservationId | `DeadlinePassed`, `NotOwner` |
 | `changeHouse` | reservationId, newHouseId | `HouseFull`, `WindowClosed` |
 | `castVote` | categoryId, carId | `VotingClosed`, `CarNotInEvent` |
+| `submitCar` | eventId, name, year?, description? | `SubmissionsClosed`, `AlreadySubmitted`, `EventReadOnly` |
+| `updateMyCar` / zdjęcia (upload, usuń, kolejność, główne) | carId, … | `Forbidden`, `TooManyPhotos`, `InvalidImage` |
+| `deleteMyCar` | carId | `Forbidden`, `CarHasVotes` |
+| `admin.approveCar` | carId | `NotFound`, `EventReadOnly` |
+| `admin.revokeCarApproval` | carId, reason? | `NotFound`, `EventReadOnly` |
 | `admin.saveMapShapes` | eventId, houses[], pois[] | `CapacityBelowTaken`, `HouseHasReservations`, `DuplicateName` |
 | `admin.createManualReservation` | houseId, contactName, contactInfo? | `HouseFull` |
 | `admin.moveReservation` | reservationId, houseId | `HouseFull` |

@@ -6,7 +6,7 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 > **Etap obecny: praca lokalna.** Wdrożenie na VPS przeniesione do M-VPS (domena odłożona).
 >
 > **Stan na 2026-11-27:** M0–M6 zrealizowane (`[x]`). `[~]` = zrobione lokalnie, wymaga powtórzenia na docelowym VPS.
-> M7 (COULD) — nierozpoczęte.
+> M7 (COULD) — nierozpoczęte. M8 (zgłoszenia aut, 2026-11-29) — zrealizowane.
 
 ## M0 — Fundamenty, środowisko lokalne
 | # | Zadanie | REQ |
@@ -97,7 +97,17 @@ Kamienie milowe są uporządkowane tak, by po każdym istniało działające, wd
 | [x] T6.10 | Ręczna blokada rezerwacji przez admina | RES-013 |
 | [x] T6.11 | Kwota wpłaty i niedopłata (admin + uczestnik) | RES-014 |
 
+## M8 — Zgłoszenia aut przez uczestników
+| # | Zadanie | REQ |
+|---|---|---|
+| [x] T8.1 | Spec, Q10, rejestr decyzji, data-model, routes | CAR-008…014 |
+| [x] T8.2 | Migracja: `CarApproval`, `Car.submittedById/approvedAt/approvedById/revokeReason`, unikalny indeks 1 zgłoszenie/wydarzenie, `Event.carSubmissionsEnabled`; helper `publicCarWhere` we wszystkich odczytach publicznych (galeria, strona auta, głosowanie, `castVote`, wyniki, QR) | CAR-009, CAR-012 |
+| [x] T8.3 | Domena: `submitCar`, `assertCarOwner`, edycja i zdjęcia przez właściciela, `deleteMyCar`, `approveCar`/`revokeCarApproval` z audytem — testy integracyjne | CAR-008, CAR-010, CAR-012, CAR-014 |
+| [x] T8.4 | UI uczestnika `/e/[slug]/moje-auto` (formularz i menedżer zdjęć wydzielone do `components/cars`), link w nawigacji | CAR-008, CAR-010 |
+| [x] T8.5 | UI admina: zakładka „Do akceptacji”, Zatwierdź / Cofnij akceptację z powodem, przełącznik w ustawieniach wydarzenia, licznik na pulpicie | CAR-011, CAR-012, CAR-013 |
+| [x] T8.6 | E-maile o akceptacji / cofnięciu (outbox) + E2E: zgłoszenie → akceptacja → edycja → cofnięcie → ponowna akceptacja | CAR-014, AC-CAR-005…011 |
+
 ## M7 — COULD (backlog)
-Lista rezerwowa (RES-012), zgłoszenia aut przez uczestników (CAR-008), ekran ogłoszenia wyników (VOTE-010),
+Lista rezerwowa (RES-012), ekran ogłoszenia wyników (VOTE-010),
 wysyłka zbiorcza (ADM-005), licznik do otwarcia zapisów (EVT-009), monitoring (OPS-012),
 samodzielny reset hasła e-mailem (AUTH-013).

@@ -8,7 +8,7 @@ import { createEvent, deleteEvent, duplicateEvent, updateEvent, type EventData }
 import { eventFormSchema, slugSchema } from "@/lib/validation";
 import { fromLocalInput } from "@/lib/dates";
 import { DomainError, isDomainError } from "@/domain/errors";
-import { formStr, toActionError, type ActionResult } from "@/server/action";
+import { formBool, formStr, toActionError, type ActionResult } from "@/server/action";
 import { z } from "zod";
 
 function parseEventForm(fd: FormData): EventData {
@@ -34,6 +34,7 @@ function parseEventForm(fd: FormData): EventData {
     reservationClosesAt: d(raw.reservationClosesAt),
     votingOpensAt: d(raw.votingOpensAt),
     votingClosesAt: d(raw.votingClosesAt),
+    carSubmissionsEnabled: formBool(fd, "carSubmissionsEnabled"), // REQ-CAR-013
   };
 }
 

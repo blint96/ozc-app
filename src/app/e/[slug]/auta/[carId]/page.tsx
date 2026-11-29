@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { db } from "@/server/db";
+import { publicCarWhere } from "@/domain/cars";
 import { getVisibleEvent } from "@/server/queries";
 import { uploadUrl } from "@/server/uploads";
 import { isVotingOpen } from "@/domain/events";
@@ -14,7 +15,7 @@ import { buttonClass } from "@/components/ui/button";
 async function load(slug: string, carId: string) {
   const { event, user } = await getVisibleEvent(slug);
   const car = await db.car.findFirst({
-    where: { id: carId, eventId: event.id, visible: true },
+    where: { id: carId, eventId: event.id, ...publicCarWhere },
     include: { photos: { orderBy: { sortOrder: "asc" } } },
   });
   if (!car) notFound();

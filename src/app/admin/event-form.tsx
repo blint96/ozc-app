@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import type { ActionResult } from "@/server/action";
-import { Field, Input, Select, Textarea } from "@/components/ui/input";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { ActionForm, FormMessage, SubmitButton, fe } from "@/components/forms/form-bits";
 
 export interface EventFormValues {
@@ -19,6 +19,7 @@ export interface EventFormValues {
   reservationClosesAt: string;
   votingOpensAt: string;
   votingClosesAt: string;
+  carSubmissionsEnabled: boolean;
 }
 
 export function EventForm({
@@ -31,7 +32,8 @@ export function EventForm({
   submitLabel: string;
 }) {
   const [state, formAction, pending] = useActionState(action, null);
-  const dt = (name: keyof EventFormValues, label: string, hint?: string) => (
+  type DateField = "startsAt" | "endsAt" | "reservationOpensAt" | "reservationClosesAt" | "votingOpensAt" | "votingClosesAt";
+  const dt = (name: DateField, label: string, hint?: string) => (
     <Field label={label} name={name} error={fe(state, name)} hint={hint}>
       <Input id={name} name={name} type="datetime-local" defaultValue={values[name] ?? ""} />
     </Field>
@@ -88,6 +90,19 @@ export function EventForm({
         <p className="mt-2 text-xs text-zinc-500">
           Głosowanie można też otworzyć/zamknąć ręcznie w zakładce „Głosowanie”.
         </p>
+      </fieldset>
+      <fieldset className="rounded-lg border border-zinc-200 p-4">
+        <legend className="px-1 text-sm font-semibold">Auta</legend>
+        <label className="flex items-start gap-2 text-sm">
+          <Checkbox name="carSubmissionsEnabled" defaultChecked={values.carSubmissionsEnabled} className="mt-0.5" />
+          <span>
+            Uczestnicy mogą zgłaszać auta
+            <span className="block text-xs text-zinc-500">
+              Zgłoszone auto trafia do zakładki „Do akceptacji” i jest publiczne dopiero po zatwierdzeniu. Wyłączenie blokuje
+              nowe zgłoszenia — istniejące auta uczestnicy nadal mogą edytować.
+            </span>
+          </span>
+        </label>
       </fieldset>
       <SubmitButton pendingText="Zapisywanie…">{submitLabel}</SubmitButton>
     </ActionForm>

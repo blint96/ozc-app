@@ -70,6 +70,7 @@ async function main() {
       reservationOpensAt: new Date(now - 2 * DAY),
       reservationClosesAt: new Date(now + 30 * DAY),
       votingManualOpen: true,
+      carSubmissionsEnabled: true, // REQ-CAR-013
     },
   });
 
@@ -86,6 +87,23 @@ async function main() {
 
   const houses = await seedMapAndHouses(db, event.id);
   const cars = await seedCars(db, event.id, users);
+  // REQ-CAR-008/009: zgłoszenie uczestnika czekające na akceptację (bez zdjęć)
+  const zosia = users.find((u) => u.nickname === "Zośka");
+  if (zosia) {
+    await db.car.create({
+      data: {
+        eventId: event.id,
+        name: "Fiat 126p „Maluch”",
+        year: 1985,
+        description: "Zgłoszenie uczestniczki — czeka na akceptację organizatora.",
+        ownerName: zosia.nickname,
+        ownerUserId: zosia.id,
+        submittedById: zosia.id,
+        approval: "PENDING",
+        sortOrder: 1000,
+      },
+    });
+  }
 
   // Kategorie (4)
   const cats = await Promise.all(

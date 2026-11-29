@@ -187,6 +187,9 @@ export const carFormSchema = z.object({
   visible: z.boolean(),
 });
 
+/** REQ-CAR-008, REQ-CAR-010: dane auta edytowalne przez uczestnika. */
+export const myCarFormSchema = carFormSchema.pick({ name: true, year: true, description: true });
+
 export const categoryFormSchema = z.object({
   name: z.string().trim().min(1, { error: "Podaj nazwę kategorii" }).max(80),
   description: optionalText(1000),

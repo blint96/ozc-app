@@ -26,6 +26,7 @@ enum Role              { PARTICIPANT ADMIN }
 enum EventStatus       { DRAFT PUBLISHED ARCHIVED }
 enum ReservationStatus { CONFIRMED CANCELLED }
 enum PaymentStatus     { UNPAID PAID }
+enum CarApproval       { PENDING APPROVED REVOKED }   // REQ-CAR-009, REQ-CAR-012
 
 model User {
   id              String    @id @default(cuid())
@@ -76,6 +77,7 @@ model Event {
   houses     House[]
   cars       Car[]
   categories VotingCategory[]
+  carSubmissionsEnabled Boolean @default(false) // REQ-CAR-013
 }
 
 model SiteMap {
@@ -150,6 +152,13 @@ model Car {
   description String?
   visible     Boolean @default(true)
   sortOrder   Int     @default(0)
+  // REQ-CAR-008…012: zgłoszenia uczestników. Publiczne ⇔ visible && approval = APPROVED.
+  approval      CarApproval @default(APPROVED) // auta admina zaakceptowane od razu; zgłoszenie → PENDING
+  submittedById String?                        // autor zgłoszenia (null = dodane przez admina), SetNull przy usunięciu konta
+  approvedAt    DateTime?
+  approvedById  String?
+  revokeReason  String?
+  // migracja SQL: CREATE UNIQUE INDEX car_one_submission ON "Car"("eventId","submittedById") WHERE "submittedById" IS NOT NULL;
   event       Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
   photos      CarPhoto[]
   votes       Vote[]

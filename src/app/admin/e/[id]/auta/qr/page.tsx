@@ -1,4 +1,5 @@
 import { db } from "@/server/db";
+import { publicCarWhere } from "@/domain/cars";
 import { PrintButton } from "./print-button";
 
 export const metadata = { title: "Kody QR aut" };
@@ -6,7 +7,7 @@ export const metadata = { title: "Kody QR aut" };
 /** REQ-VOTE-009: arkusz kodów QR do wydruku (karteczki za szybę). */
 export default async function QrSheet({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const cars = await db.car.findMany({ where: { eventId: id, visible: true }, orderBy: [{ sortOrder: "asc" }, { startNumber: "asc" }] });
+  const cars = await db.car.findMany({ where: { eventId: id, ...publicCarWhere }, orderBy: [{ sortOrder: "asc" }, { startNumber: "asc" }] });
   return (
     <div>
       <div className="mb-4 flex items-center justify-between print:hidden">

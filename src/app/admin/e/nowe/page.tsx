@@ -24,6 +24,7 @@ export default function NewEventPage() {
           reservationClosesAt: "",
           votingOpensAt: "",
           votingClosesAt: "",
+          carSubmissionsEnabled: false,
         }}
       />
     </div>
