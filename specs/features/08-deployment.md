@@ -45,7 +45,7 @@
 | REQ-OPS-034 | MUST | Postgres 16 jako StatefulSet (1 replika) z PVC `local-path`; Service tylko wewnątrz klastra (ClusterIP — odpowiednik REQ-OPS-008). Uploady na osobnym PVC. Deployment aplikacji: 1 replika, strategia `Recreate` (wolumen RWO). |
 | REQ-OPS-035 | MUST | Sekrety (`POSTGRES_PASSWORD`, `DATABASE_URL`, `ADMIN_*`, `SMTP_*`) wyłącznie w pliku `~/ozc-app/secrets.env` (chmod 600) na serwerze, z którego powstaje Secret `ozc-secrets`; w repo tylko szablon. |
 | REQ-OPS-036 | MUST | Wdrożenie jedną komendą z komputera dewelopera: `scripts/deploy-k3s.sh` — build obrazu (tag = sha commita), import do containerd k3s przez SSH, `kubectl apply -k`, oczekiwanie na rollout i sprawdzenie `/api/health`. |
-| REQ-OPS-037 | MUST | Backup: CronJob codziennie 3:30 (czas serwera) — `pg_dump -Fc` + archiwum uploadów do `/var/backups/ozc` na hoście, rotacja 14 dni. Odtworzenie: `deploy/k8s/restore-k3s.sh` uruchamiany na serwerze. |
+| REQ-OPS-037 | MUST | Backup: CronJob codziennie 3:30 (czas serwera) — `pg_dump -Fc` + archiwum uploadów do `/var/backups/ozc` na hoście, rotacja 14 dni. Backup na żądanie: `deploy/k8s/backup-now.sh` (uruchamia job z tego CronJoba, czeka na wynik, wypisuje pliki). Odtworzenie: `deploy/k8s/restore-k3s.sh` uruchamiany na serwerze. |
 | REQ-OPS-038 | SHOULD | Limity zasobów podów (requests/limits), żeby aplikacja nie zagłodziła innych usług na serwerze. |
 
 **Znane ograniczenie (REQ-OPS-033):** origin jest osiągalny także z pominięciem Cloudflare (Traefik na publicznym IP,

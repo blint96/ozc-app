@@ -12,7 +12,7 @@ Cloudflare (TLS, tryb Full/Automatic) → Traefik (Ingress czegokolwiek.pl) → 
 
 | Gdzie | Co |
 |---|---|
-| `deploy/k8s/` (repo) | manifesty Kustomize, `Caddyfile` sidecara, CronJob backupu, `restore-k3s.sh`, szablon sekretów |
+| `deploy/k8s/` (repo) | manifesty Kustomize, `Caddyfile` sidecara, CronJob backupu, `backup-now.sh`, `restore-k3s.sh`, szablon sekretów |
 | `~/ozc-app/secrets.env` (serwer, chmod 600) | hasło bazy, `DATABASE_URL`, `ADMIN_*`, `SMTP_*` — **jedyne miejsce sekretów**; trzymaj kopię w menedżerze haseł |
 | `~/ozc-app/k8s/` (serwer) | kopia manifestów z ostatniego wdrożenia |
 | `/var/backups/ozc/` (serwer) | codzienne backupy (3:30, 14 dni) |
@@ -38,7 +38,7 @@ Przy **pierwszym** wdrożeniu generuje `secrets.env` z losowymi hasłami i **jed
 3. Strategia `Recreate` → **kilkanaście sekund przerwy** przy każdym wdrożeniu. Nie wdrażaj w chwili otwarcia zapisów.
 4. Nieudana migracja = pod w pętli restartów, aplikacja leży (stary pod jest już wyłączony). Diagnoza: logi `-c app`.
 5. Przed ryzykowną migracją (usuwanie kolumn, przekształcanie danych) — backup:
-   `sudo k3s kubectl -n ozc create job --from=cronjob/ozc-backup przed-wdrozeniem`.
+   `~/ozc-app/k8s/backup-now.sh przed-wdrozeniem`.
 6. Wycofanie kodu: `sudo k3s kubectl -n ozc set image deploy/ozc-app app=ozc-app:<poprzedni-tag>` —
    **nie cofa migracji**; jeśli stary kod nie obsłuży nowego schematu, potrzebny `restore-k3s.sh`.
 
@@ -74,7 +74,7 @@ $K get pods                                   # stan
 $K logs deploy/ozc-app -c app -f              # logi aplikacji (-c caddy — logi proxy)
 nano ~/ozc-app/secrets.env && $K create secret generic ozc-secrets --from-env-file=$HOME/ozc-app/secrets.env --dry-run=client -o yaml | sudo k3s kubectl apply -f - \
   && $K rollout restart deploy/ozc-app        # zmiana sekretów (np. SMTP)
-$K create job --from=cronjob/ozc-backup backup-reczny   # backup na żądanie
+~/ozc-app/k8s/backup-now.sh [etykieta]           # backup na żądanie (czeka na wynik, wypisuje pliki)
 ls -lh /var/backups/ozc
 FORCE=1 ~/ozc-app/k8s/restore-k3s.sh /var/backups/ozc/db-….dump /var/backups/ozc/uploads-….tar.gz   # odtworzenie
 $K exec -it ozc-db-0 -- sh -c 'psql -U $POSTGRES_USER $POSTGRES_DB'   # konsola bazy

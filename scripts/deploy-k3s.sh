@@ -29,7 +29,7 @@ else
 fi
 
 echo "==> 3/5 Manifesty → ~/$REMOTE_DIR/k8s"
-tar -C deploy/k8s -czf - . | ssh_ "rm -rf ~/$REMOTE_DIR/k8s && mkdir -p ~/$REMOTE_DIR/k8s && tar -C ~/$REMOTE_DIR/k8s -xzf - && chmod +x ~/$REMOTE_DIR/k8s/restore-k3s.sh"
+tar -C deploy/k8s -czf - . | ssh_ "rm -rf ~/$REMOTE_DIR/k8s && mkdir -p ~/$REMOTE_DIR/k8s && tar -C ~/$REMOTE_DIR/k8s -xzf - && chmod +x ~/$REMOTE_DIR/k8s/restore-k3s.sh ~/$REMOTE_DIR/k8s/backup-now.sh"
 
 echo "==> 4/5 Sekrety + apply"
 ssh_ "TAG='$TAG' REMOTE_DIR='$REMOTE_DIR' bash -s" <<'REMOTE'
