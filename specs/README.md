@@ -28,7 +28,7 @@ kod + testy          ← implementacja, testy nazwane ID wymagań
 ## Konwencje
 
 - **ID wymagań:** `REQ-<OBSZAR>-<NNN>`, np. `REQ-RES-004`.
-  Obszary: `AUTH`, `EVT`, `MAP`, `RES`, `CAR`, `VOTE`, `ADM`, `OPS`.
+  Obszary: `AUTH`, `EVT`, `MAP`, `RES`, `CAR`, `VOTE`, `ADM`, `OPS`, `ORG` (szkic).
 - **Kryteria akceptacji:** format *Given / When / Then*, ID `AC-<OBSZAR>-<NNN>`.
 - **Priorytety (MoSCoW):** `MUST` (MVP), `SHOULD` (przed pierwszym zlotem), `COULD` (później).
 - **Statusy speca:** `Draft` → `Approved` → `In progress` → `Done`.
@@ -45,6 +45,7 @@ kod + testy          ← implementacja, testy nazwane ID wymagań
 | [features/06-voting.md](features/06-voting.md) | Kategorie i głosowanie | Done (COULD VOTE-010 — backlog) |
 | [features/07-notifications.md](features/07-notifications.md) | E-maile systemowe | Done (COULD ADM-005 — backlog) |
 | [features/08-deployment.md](features/08-deployment.md) | Wdrożenie (k3s), backup | In progress — lokalnie Done; produkcja k3s `czegokolwiek.pl` (TV.7–TV.8) |
+| [features/09-multi-tenancy.md](features/09-multi-tenancy.md) | Wiele zlotów i organizatorów | Draft — szkic, nie realizować |
 | [design/architecture.md](design/architecture.md) | Architektura | Done |
 | [design/data-model.md](design/data-model.md) | Model danych | Done |
 | [design/routes.md](design/routes.md) | Strony, akcje, API | Done |
